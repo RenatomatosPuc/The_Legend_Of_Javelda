@@ -1,7 +1,7 @@
 package com.Personagens.Herois;
 
 import com.Personagens.Combatente;
-import com.Personagens.Personagem;
+
 import com.Arsenal.InventarioPersonagem;
 
 public interface CombatenteHerois extends Combatente {

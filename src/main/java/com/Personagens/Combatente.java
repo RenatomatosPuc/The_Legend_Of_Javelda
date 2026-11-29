@@ -1,4 +1,3 @@
-
 package com.Personagens;
 
 public interface Combatente {
@@ -24,7 +23,7 @@ public interface Combatente {
 
     double receberDano(double danoRecebido);
 
-    double atacar(Personagem target);
+    double atacar(Combatente target);
 
     double usarHabilidadeEspecial(Combatente target);
 

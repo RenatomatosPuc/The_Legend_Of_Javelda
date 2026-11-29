@@ -1,146 +1,47 @@
-
 package com.Batalha;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import com.Personagens.Herois.Heroi;
-import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.Personagens.Criaturas.Criatura;
+import com.Personagens.Criaturas.Dragao;
 
-public class Cena4 {
-    private final CsvSaveService service;
-    private List<Heroi> party;
+public class Cena4 extends Cena {
 
-    public Cena4(CsvSaveService service) {
-        this.service = service;
-        this.party = service.getEquipe();
+    public Cena4(Equipe equipe, Scanner scanner, Dificuldade dificuldade) {
+        super(equipe, scanner, dificuldade);
     }
 
-    public void iniciar(Scanner scanner) {
+    @Override
+    public boolean executar() {
+        escrever("==============================================",
+                "                  CENA 4",
+                "==============================================");
 
-        if (party == null || party.isEmpty()) {
-            System.out.println("A guilda não possui aventureiros disponíveis.");
-            return;
+        escrever("A batalha contra o dragão é violenta.",
+                "Ele bate a cauda nas pilastras, fazendo pedras caírem sobre o grupo,",
+                "e tenta devorar vocês.");
+
+        int v = dificuldade.getValor();
+        int vidaDragao = 150 + (v - 1) * 40;
+
+        List<Criatura> monstros = new ArrayList<>();
+        monstros.add(new Dragao("Dragão de java", vidaDragao, 4 + (v - 1) * 2, 18 + (v - 1) * 4, "S", 9, v,
+                vidaDragao, true));
+
+        if (!lutar(monstros)) {
+            return false;
         }
 
-        System.out.println("\n==============================================");
-        System.out.println("       CENA 4: O PESO DOS SOBREVIVENTES");
-        System.out.println("==============================================");
+        escrever("Unindo suas forças, vocês acertam o ponto fraco no peito dele,",
+                "onde a energia do erro brilhava.",
+                "O dragão cai desmoronando em ossos e libera a passagem do portão selado.",
+                "O relógio no céu marca apenas 1 HORA restante.",
+                "A aura de pavor fica tão forte que é difícil até respirar.");
 
-        System.out.println("\nA noite cai sobre a capital.");
-
-        System.out.println("Os sobreviventes retornam à guilda.");
-        System.out.println("Alguns soldados estão feridos.");
-        System.out.println("Os sinos da cidade continuam tocando.");
-
-        System.out.println("\nNo salão principal, o rei Bytemar observa");
-        System.out.println("o fragmento negro recuperado na missão.");
-
-        System.out.println("\nRei Bytemar:");
-        System.out.println("\"Não é uma pedra comum.\"");
-
-        System.out.println("\"Os registros antigos mencionam algo semelhante.");
-        System.out.println("Um selo utilizado para manter fechadas");
-        System.out.println("as passagens das Masmorras do Heap.\"");
-
-        System.out.println("\nO rei se aproxima da equipe.");
-
-        System.out.println("\"Antes de prosseguirmos,");
-        System.out.println("precisamos preparar vocês.\"");
-
-        boolean continuar = true;
-
-        while (continuar && !party.isEmpty()) {
-
-            System.out.println("\n==============================================");
-            System.out.println("              SALÃO DA GUILDA");
-            System.out.println("==============================================");
-
-            System.out.println("1 - Consultar aventureiros");
-            System.out.println("2 - Descansar a equipe");
-            System.out.println("3 - Continuar a jornada");
-
-            int escolha = lerEscolha(scanner, 1, 3);
-
-            switch (escolha) {
-
-                case 1:
-
-                    System.out.println("\n=== AVENTUREIROS ===");
-
-                    for (Heroi heroi : party) {
-
-                        System.out.println("\nNome: " + heroi.getNome());
-                        System.out.println("Classe: " + heroi.getClasse());
-                        System.out.println("Nível: " + heroi.getNivel());
-
-                        System.out.println(
-                                "Vida: " + heroi.getVidaAtual()
-                                        + "/" + heroi.getVidaMaxima());
-
-                        System.out.println("Ataque: " + heroi.getAtaque());
-                        System.out.println("Defesa: " + heroi.getDefesa());
-                        System.out.println("Esforço: " + heroi.getEsforco());
-                        System.out.println("Ouro: " + heroi.getOuro());
-                    }
-
-                    break;
-
-                case 2:
-
-                    System.out.println("\nA equipe se recolhe para descansar.");
-
-                    for (Heroi heroi : party) {
-
-                        heroi.setVidaAtual(heroi.getVidaMaxima());
-
-                        System.out.println(
-                                heroi.getNome() + " recuperou sua vida.");
-                    }
-
-                    System.out.println("\nA equipe está recuperada.");
-
-                    break;
-
-                case 3:
-
-                    continuar = false;
-
-                    break;
-            }
-        }
-
-        System.out.println("\nO rei entrega o fragmento à equipe.");
-
-        System.out.println("\"Encontrem a entrada das Masmorras.\"");
-
-        System.out.println("\"E descubram o que Nulien despertou.\"");
-
-        System.out.println("\n==============================================");
-        System.out.println("              FIM DA CENA 4");
-        System.out.println("==============================================");
-    }
-
-    private int lerEscolha(Scanner scanner, int minimo, int maximo) {
-
-        while (true) {
-
-            if (scanner.hasNextInt()) {
-
-                int escolha = scanner.nextInt();
-                scanner.nextLine();
-
-                if (escolha >= minimo && escolha <= maximo) {
-                    return escolha;
-                }
-
-            } else {
-
-                scanner.nextLine();
-            }
-
-            System.out.println(
-                    "Escolha um número entre " + minimo + " e " + maximo + ".");
-        }
+        perguntar("Vocês desejam abrir o portão final do selo?",
+                "Resta apenas uma hora. Voltar agora seria condenar Javária.");
+        return true;
     }
 }
