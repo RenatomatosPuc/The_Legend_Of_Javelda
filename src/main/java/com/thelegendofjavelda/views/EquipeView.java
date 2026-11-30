@@ -182,3 +182,4 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
     }
 
 }
+
