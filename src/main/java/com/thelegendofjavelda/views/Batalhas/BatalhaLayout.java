@@ -46,7 +46,7 @@ public class BatalhaLayout extends Div implements RouterLayout {
         String caminho;
         HorizontalLayout sprite = new HorizontalLayout();
 
-        for(Heroi heroi : equipe){
+        for (Heroi heroi : equipe) {
             caminho = "/images/herois/" + heroi.getClasse().toString().toLowerCase() + ".png";
             nome = heroi.getClasse().toString().toLowerCase() + ".png";
             DownloadHandler handler = DownloadHandler.forClassResource(getClass(), caminho, nome);
@@ -56,6 +56,5 @@ public class BatalhaLayout extends Div implements RouterLayout {
         }
         return sprite;
     }
-    
 
 }
