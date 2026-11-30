@@ -31,8 +31,8 @@ public class CsvSaveService {
     private static final Path BATALHA_CSV = DATA.resolve("batalha.csv");
     private static final Path INVENTARIO_HEROI_CSV = DATA.resolve("inventarioHeroi.csv");
 
-    private static final String HEROIS_HEADER = "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa";
-    private static final String GUILDA_HEADER = "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa";
+    private static final String HEROIS_HEADER = "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa,experiencia";
+    private static final String GUILDA_HEADER = "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa,experiencia";
     private static final String INVENTARIO_HEADER = "tipo,nome,ataque,defesa,cura,quantidade,durabilidade,heroi_id";
     private static final String BATALHA_HEADER = "ouro,tipo,dificuldade,mapa_atual,batalha_atual,campanha_concluida,id_batalha,resultado";
     private static final Set<String> DIFICULDADES = Set.of("FACIL", "MEDIO", "DIFICIL");
@@ -144,6 +144,80 @@ public class CsvSaveService {
         }
     }
 
+    private void validarCampoCsv(String campo) {
+        if (campo == null || campo.contains(",") || campo.contains("\n") || campo.contains("\r")) {
+            throw new IllegalArgumentException("Campo inválido para CSV: " + campo);
+        }
+    }
+
+    public void salvarGuilda(List<Heroi> herois) throws IOException {
+        if (herois == null) {
+            throw new IllegalArgumentException("Lista de heróis não pode ser nula.");
+        }
+
+        List<String> linhas = new ArrayList<>();
+        linhas.add(GUILDA_HEADER);
+
+        for (Heroi heroi : herois) {
+            validarCampoCsv(heroi.getNome());
+
+            linhas.add(String.join(",",
+                    Integer.toString(heroi.getId()),
+                    heroi.getNome(),
+                    heroi.getClasse().name(),
+                    Integer.toString(heroi.getNivel()),
+                    Double.toString(heroi.getVidaMaxima()),
+                    Double.toString(heroi.getVidaAtual()),
+                    Double.toString(heroi.getAtaque()),
+                    Double.toString(heroi.getDefesa()),
+                    Double.toString(heroi.getExperiencia())));
+        }
+
+        Files.write(GUILDA_CSV, linhas, StandardCharsets.UTF_8);
+    }
+
+    public List<Heroi> carregarGuilda() throws IOException {
+        if (!Files.exists(GUILDA_CSV)) {
+            return new ArrayList<>();
+        }
+
+        List<String> linhas = Files.readAllLines(GUILDA_CSV, StandardCharsets.UTF_8);
+
+        if (linhas.isEmpty() || !linhas.get(0).equals(GUILDA_HEADER)) {
+            throw new IOException("Arquivo " + GUILDA_CSV + " corrompido ou com cabeçalho inválido.");
+        }
+
+        List<Heroi> herois = new ArrayList<>();
+        for (int i = 1; i < linhas.size(); i++) {
+            if (linhas.get(i).isBlank()) {
+                continue;
+            }
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length != 9) {
+                throw new IOException("Formato inválido na linha " + (i + 1) + " do arquivo: " + GUILDA_CSV);
+            }
+            Classe classe = Classe.valueOf(campos[2]);
+            int nivel = Integer.parseInt(campos[3]);
+            Heroi heroi = switch (classe) {
+                case ARQUEIRO -> new Arqueiro(nivel);
+                case CLERIGO -> new Clerigo(nivel);
+                case MAGO -> new Mago(nivel);
+                case GUERREIRO -> new Guerreiro(nivel);
+            };
+            heroi.setNome(campos[1]);
+            heroi.setId(Integer.parseInt(campos[0]));
+            heroi.setNivel(nivel);
+            heroi.setVidaMaxima(Double.parseDouble(campos[4]));
+            heroi.setVidaAtual(Double.parseDouble(campos[5]));
+            heroi.setAtaque(Double.parseDouble(campos[6]));
+            heroi.setDefesa(Double.parseDouble(campos[7]));
+            heroi.setExperiencia(Double.parseDouble(campos[8]));
+            herois.add(heroi);
+        }
+
+        return herois;
+    }
+
     public List<Heroi> carregarHerois(Path arquivoCSV) throws IOException {
         if (!Files.exists(arquivoCSV)) {
             return List.of();
@@ -159,7 +233,7 @@ public class CsvSaveService {
                 continue;
             }
             String[] campos = linha.split(",", -1);
-            if (campos.length != 8) {
+            if (campos.length != 9) {
                 throw new IOException("Formato inválido na linha " + (i + 1) + " do arquivo: " + arquivoCSV);
             }
             try {
@@ -171,6 +245,7 @@ public class CsvSaveService {
                 double vidaAtual = Double.parseDouble(campos[5]);
                 double ataque = Double.parseDouble(campos[6]);
                 double defesa = Double.parseDouble(campos[7]);
+                double experiencia = Double.parseDouble(campos[8]);
                 Heroi heroi = switch (classe) {
                     case "ARQUEIRO" -> new Arqueiro(nivel);
                     case "CLERIGO" -> new Clerigo(nivel);
@@ -185,6 +260,7 @@ public class CsvSaveService {
                 heroi.setVidaAtual(vidaAtual);
                 heroi.setAtaque(ataque);
                 heroi.setDefesa(defesa);
+                heroi.setExperiencia(experiencia);
                 heroi.setId(id);
                 membros.add(heroi);
             } catch (NumberFormatException e) {

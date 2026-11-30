@@ -45,6 +45,10 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
         super.setNivel(n);
     }
 
+    public void setExperiencia(double experiencia) {
+        this.experiencia = experiencia;
+    }
+
     public int getId() {
         return this.id;
     }
