@@ -18,7 +18,6 @@ public class Arqueiro extends Heroi {
         super.setAtaque(15 + (n - 1) * 2);
         super.setDefesa(5 + (n - 1) * 1);
         super.setEsforco(10);
-        this.nome = nome;
     }
 
     public void setNome(String nome) {
@@ -68,7 +67,7 @@ public class Arqueiro extends Heroi {
 
     @Override
     public double atacar(Combatente target) {
-        // TODO Auto-generated method stub
+
         throw new UnsupportedOperationException("Unimplemented method 'atacar'");
     }
 }

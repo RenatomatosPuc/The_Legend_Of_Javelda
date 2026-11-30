@@ -18,6 +18,7 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -30,6 +31,7 @@ import com.Arsenal.InventarioPersonagem;
 import com.Personagens.*;
 import com.Personagens.Herois.*;
 import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.thelegendofjavelda.persistence.GuildaService;
 
 @Route(value = "guilda", layout = MainLayout.class)
 public class GuildaView extends VerticalLayout {
@@ -37,10 +39,12 @@ public class GuildaView extends VerticalLayout {
     private static final Path GUILDA_CSV = DATA.resolve("guilda.csv");
 
     private final CsvSaveService service;
+    private final GuildaService guildaService;
     private static List<Heroi> guilda = new ArrayList<>();
 
-    public GuildaView(CsvSaveService service) {
+    public GuildaView(CsvSaveService service, GuildaService guildaService) {
         this.service = service;
+        this.guildaService = guildaService;
         add(new H1("Guilda"));
 
         TextField nome = new TextField("Nome");
@@ -55,6 +59,7 @@ public class GuildaView extends VerticalLayout {
         gradeHerois.addColumn(Heroi::getNivel).setHeader("Nível");
         gradeHerois.setItemDetailsRenderer(INVENTARIO_RENDERER());
         gradeHerois.setSelectionMode(Grid.SelectionMode.SINGLE);
+        gradeHerois.setItems(guildaService.listarMembros());
 
         // List<HeroResumo> membros = new ArrayList<>();
         /*
@@ -68,18 +73,26 @@ public class GuildaView extends VerticalLayout {
         gridLayout.setWidthFull();
 
         Button adicionar = new Button("Recrutar membro", event -> {
-            if (nome.isEmpty() || classe.getValue() == null) {
+            String nomeHeroi = nome.getValue();
+            Classe classeHeroi = classe.getValue();
+
+            if (nomeHeroi.isBlank() || classeHeroi == null) {
                 Notification.show("Informe o nome e a classe.");
                 return;
             }
 
-            adicionarMembro(nome.getValue(), classe.getValue());
-
-            nome.clear();
             try {
-                service.carregarHerois(GUILDA_CSV);
-            } catch (IOException e) {
-                Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
+                guildaService.recrutar(nomeHeroi, classeHeroi);
+                gradeHerois.setItems(guildaService.listarMembros());
+
+                nome.clear();
+                classe.clear();
+                Notification.show("Membro recrutado com sucesso.")
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } catch (UncheckedIOException e) {
+                Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+            } catch (IllegalArgumentException e) {
+                Notification.show("Erro ao recrutar membro: " + e.getMessage());
             }
         });
 
@@ -92,16 +105,18 @@ public class GuildaView extends VerticalLayout {
             }
 
             try {
-                if (removerMembro(selecionado.getId())) {
-                    Notification.show("Membro removido com sucesso.")
-                            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                }
-            } catch (IOException e) {
+                guildaService.dispensar(selecionado);
+                gradeHerois.setItems(guildaService.listarMembros());
+                Notification.show("Membro dispensado com sucesso.")
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } catch (UncheckedIOException e) {
                 Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+            } catch (IllegalArgumentException e) {
+                Notification.show("Erro ao remover membro: " + e.getMessage());
             }
 
             try {
-                guilda = service.carregarHerois(GUILDA_CSV);
+                guilda = service.carregarGuilda();
             } catch (IOException e) {
                 Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
             }
@@ -109,10 +124,10 @@ public class GuildaView extends VerticalLayout {
 
         Button Listar = new Button("Listar membros");
         Listar.addClickListener(event -> {
-            gradeHerois.setItems(guilda);
+            gradeHerois.setItems(guildaService.listarMembros());
         });
         try {
-            guilda = service.carregarHerois(GUILDA_CSV);
+            guilda = service.carregarGuilda();
         } catch (IOException e) {
             Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
         }
@@ -123,43 +138,7 @@ public class GuildaView extends VerticalLayout {
 
     // Implementação para adicionar um membro à guilda
     public static void adicionarMembro(String nome, Classe classe) {
-        int nivel = 1; // Nível inicial do herói
-        String membro = nome + ",";
-        Heroi heroi;
-        switch (classe) {
-            case GUERREIRO:
-                heroi = new Guerreiro(nivel);
-                break;
-            case MAGO:
-                heroi = new Mago(nivel);
-                break;
-            case ARQUEIRO:
-                heroi = new Arqueiro(nivel);
-                break;
-            case CLERIGO:
-                heroi = new Clerigo(nivel);
-                break;
-            default:
-                Notification.show("Classe inválida.");
-                return;
-        }
-        heroi.setNome(nome);
-        double vidaMaxima = heroi.getVidaMaxima();
-        double ataque = heroi.getAtaque();
-        double defesa = heroi.getDefesa();
-        guilda.add(heroi);
 
-        double vidaAtual = vidaMaxima; // Vida atual inicial igual à vida máxima
-        membro += classe + "," + nivel + "," + vidaMaxima + "," + vidaAtual;
-        membro += "," + ataque + "," + defesa;
-        int id = Objects.hash(membro);
-        heroi.setId(id);
-        String linha = id + "," + membro;
-        try {
-            Files.writeString(GUILDA_CSV, linha + System.lineSeparator(), java.nio.file.StandardOpenOption.APPEND);
-        } catch (Exception e) {
-            Notification.show("Erro ao adicionar membro à guilda: " + e.getMessage());
-        }
     }
 
     static boolean removerMembro(int selecionadoId) throws IOException {

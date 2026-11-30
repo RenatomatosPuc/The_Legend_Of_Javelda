@@ -1,8 +1,6 @@
 
 package com.Personagens.Criaturas;
-
 import com.Personagens.Combatente;
-import com.Personagens.Personagem;
 import com.Exceptions.UltimateOnRechargeException;
 
 public class Esqueleto extends Criatura {
@@ -65,7 +63,7 @@ public class Esqueleto extends Criatura {
     }
 
     @Override
-    public double atacar(Personagem target) {
+    public double atacar(Combatente target) {
 
         if (target == null || !target.estaVivo()) {
 

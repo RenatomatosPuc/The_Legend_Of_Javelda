@@ -2,22 +2,22 @@
 package com.Personagens.Criaturas;
 
 import com.Personagens.Combatente;
-import com.Personagens.Personagem;
+
 import com.Exceptions.UltimateOnRechargeException;
 
 public class LichNulo extends Criatura {
 
-    public LichNulo() {
+    public LichNulo(int nivel) {
 
         super(
                 "Nulien, o Lich Nulo",
-                500,
-                30,
-                40,
+                200 + (nivel - 1) * 100, // vida máxima
+                8 + (nivel - 1) * 4, // defesa
+                20 + (nivel - 1) * 6, // ataque
                 "SS",
                 12,
-                10,
-                500,
+                nivel,
+                200 + (nivel - 1) * 100, // vida atual = máxima
                 true);
 
         setEsforco(20);
@@ -25,7 +25,7 @@ public class LichNulo extends Criatura {
 
     // ATAQUE NORMAL
     @Override
-    public double atacar(Personagem target) {
+    public double atacar(Combatente target) {
 
         if (target == null || !target.estaVivo()) {
 

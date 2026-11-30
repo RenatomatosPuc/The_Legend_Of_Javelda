@@ -1,7 +1,6 @@
 package com.Personagens.Criaturas;
 
 import com.Personagens.Combatente;
-import com.Personagens.Personagem;
 
 public interface CombatenteCriatura extends Combatente {
 
