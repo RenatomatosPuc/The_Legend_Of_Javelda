@@ -82,7 +82,7 @@ public class CsvSaveService {
 
     }
 
-    public Optional<CampanhaSalva> carregarCampanha() { // codigo gerado por VSCODE, verificar se está correto
+    public Optional<CampanhaSalva> carregarCampanha() {
         if (!existeCampanha()) {
             return Optional.empty();
         }
