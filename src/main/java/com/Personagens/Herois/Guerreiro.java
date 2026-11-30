@@ -47,8 +47,9 @@ public class Guerreiro extends Heroi {
         try {
 
             consumirEsforco();
+            double dano = getAtaque() + 15;
 
-            System.out.println(nome + " utilizou sua habilidade especial!");
+            System.out.println(nome + " Fez uma investida poderosa!");
 
             return 0;
 

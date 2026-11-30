@@ -31,4 +31,8 @@ public class ColecaoArma {
     public ArrayList<Arma> getColecaoArma() {
         return this.colecaoArma;
     }
+
+    public Arma getArma(int slot) {
+        return this.colecaoArma.get(slot);
+    }
 }

@@ -2,6 +2,8 @@ package com.Arsenal.Armaduras;
 
 import java.util.ArrayList;
 
+import com.Arsenal.Armas.Arma;
+
 public class ColecaoArmadura {
     ArrayList<Armadura> colecaoArmadura = new ArrayList<>();
 
@@ -16,5 +18,9 @@ public class ColecaoArmadura {
         this.colecaoArmadura.add(new Armadura("Armadura de Guerreiro Antigo", 25, 60));
         this.colecaoArmadura.add(new Armadura("Armadura de Sangue de Dragao", 30, 70));
         this.colecaoArmadura.add(new Armadura("Armadura de SemiDeus", 50, 100));
+    }
+
+    public Armadura getArmadura(int slot) {
+        return this.colecaoArmadura.get(slot);
     }
 }

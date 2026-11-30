@@ -10,3 +10,9 @@ git checkout (Minha Branch)
 > > git merge origin/main
 
 //nesse caso da merge da main para a branch origin
+
+mvn clean compile
+mvn spring-boot:run
+
+netstat -ano | findstr :8080
+taskkill //PID DESCOBRIR COM COMANDO ACIMA () //F
