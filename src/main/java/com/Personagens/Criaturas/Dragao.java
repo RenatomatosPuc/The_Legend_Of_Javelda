@@ -5,37 +5,13 @@ import com.Exceptions.UltimateOnRechargeException;
 
 public class Dragao extends Criatura {
 
-    public Dragao(
-            String nome,
-            int vidaMaxima,
-            double defesa,
-            double ataque,
-            String rankPerigo,
-            int velocidade,
-            int nivel,
-            int vidaAtual,
-            boolean estaVivo) {
+ 
+    public Dragao(int nivel) {
 
         super(
-                nome,
-                vidaMaxima,
-                defesa,
-                ataque,
-                rankPerigo,
-                velocidade,
-                nivel,
-                vidaAtual,
-                estaVivo);
-
-        setEsforco(8);
-    }
-
-    public Dragao(String nome, int nivel) {
-
-        super(
-                nome,
-                300 + (nivel - 1) * 50,
-                25 + (nivel - 1) * 5,
+               "Dragao",
+                400 + (nivel - 1) * 50,
+                40 + (nivel - 1) * 5,
                 35 + (nivel - 1) * 6,
                 "S",
                 9,

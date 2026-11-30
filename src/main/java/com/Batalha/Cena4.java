@@ -24,11 +24,9 @@ public class Cena4 extends Cena {
                                 "e tenta devorar vocês.");
 
                 int v = dificuldade.getValor();
-                int vidaDragao = 150 + (v - 1) * 40;
 
                 List<Criatura> monstros = new ArrayList<>();
-                monstros.add(new Dragao("Dragão de java", vidaDragao, 4 + (v - 1) * 2, 18 + (v - 1) * 4, "S", 9, v,
-                                vidaDragao, true));
+                monstros.add(new Dragao(v));
 
                 if (!lutar(monstros)) {
                         return false;
