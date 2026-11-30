@@ -11,9 +11,9 @@ public class Goblin extends Criatura {
 
         super(
                 "Goblin",
-                200 + (nivel - 1) * 5,
-                5 + (nivel - 1) * 1,
-                10 + (nivel - 1) * 2,
+                500 + (nivel - 1) * 5,
+                20 + (nivel - 1) * 1,
+                20 + (nivel - 1) * 2,
                 "Comum",
                 7 + (nivel - 1) * 1,
                 nivel,
