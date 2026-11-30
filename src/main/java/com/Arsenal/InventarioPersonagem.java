@@ -34,31 +34,26 @@ public class InventarioPersonagem {
         return (Utilitario) this.inventario[2];
     }
 
-    // Equipa a arma se o slot 0 estiver livre
-    public void equiparArma(Arma a) {
-        if (this.inventario[0] == null) {
-            this.inventario[0] = a;
-            return;
-        }
-        System.out.println("Você já possui uma arma equipada.");
+    // Equipa a arma no slot 0. Se já havia uma, ela é substituída e devolvida
+    // (null se o slot estava livre), para que quem chamou possa guardá-la.
+    public Arma equiparArma(Arma a) {
+        Arma anterior = (Arma) this.inventario[0];
+        this.inventario[0] = a;
+        return anterior;
     }
 
-    // Equipa a armadura se o slot 1 estiver livre
-    public void equiparArmadura(Armadura d) {
-        if (this.inventario[1] == null) {
-            this.inventario[1] = d;
-            return;
-        }
-        System.out.println("Você já possui uma armadura equipada.");
+    // Equipa a armadura no slot 1, devolvendo a anterior (ou null)
+    public Armadura equiparArmadura(Armadura d) {
+        Armadura anterior = (Armadura) this.inventario[1];
+        this.inventario[1] = d;
+        return anterior;
     }
 
-    // Equipa o utilitário se o slot 2 estiver livre
-    public void equiparUtilitario(Utilitario u) {
-        if (this.inventario[2] == null) {
-            this.inventario[2] = u;
-            return;
-        }
-        System.out.println("Você já possui um utilitario equipado.");
+    // Equipa o utilitário no slot 2, devolvendo o anterior (ou null)
+    public Utilitario equiparUtilitario(Utilitario u) {
+        Utilitario anterior = (Utilitario) this.inventario[2];
+        this.inventario[2] = u;
+        return anterior;
     }
 
     // Remove e devolve a arma (ou null se não houver)

@@ -230,17 +230,17 @@ public class GuildaView extends VerticalLayout {
         public void setInventario(Heroi heroi) {
             try {
                 arma.setValue(
-                        String.valueOf(heroi.getInventarioPersonagem().getArma()) != null
+                        heroi.getInventarioPersonagem().getArma() != null
                                 ? heroi.getInventarioPersonagem().getArma().getNome()
-                                : "");
+                                : "Nenhum");
                 armadura.setValue(
-                        String.valueOf(heroi.getInventarioPersonagem().getArmadura()) != null
+                        heroi.getInventarioPersonagem().getArmadura() != null
                                 ? heroi.getInventarioPersonagem().getArmadura().getNome()
-                                : "");
+                                : "Nenhum");
                 item.setValue(
-                        String.valueOf(heroi.getInventarioPersonagem().getUtilitario()) != null
+                        heroi.getInventarioPersonagem().getUtilitario() != null
                                 ? heroi.getInventarioPersonagem().getUtilitario().getNome()
-                                : "");
+                                : "Nenhum");
             } catch (Exception e) {
                 Notification.show("Erro ao carregar inventário: " + e.getMessage());
             }

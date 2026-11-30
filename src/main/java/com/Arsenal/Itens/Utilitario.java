@@ -22,6 +22,14 @@ public abstract class Utilitario implements Equipavel {
         return this.nome;
     }
 
+    public int getUso() {
+        return this.uso;
+    }
+
+    public void setUso(int uso) {
+        this.uso = uso;
+    }
+
     public Tipo getTipo() {
         return this.tipo;
     }

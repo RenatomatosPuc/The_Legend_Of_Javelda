@@ -34,6 +34,19 @@ public class InventarioJogador {
         }
     }
 
+    // Remove uma unidade do item pelo nome; retorna false se não houver
+    public boolean removerItem(String nome) {
+        Equipavel item = getItem(nome);
+        return item != null && inventarioGeral.remove(item);
+    }
+
+    // Inventário vazio (usado ao carregar do CSV)
+    public static InventarioJogador vazio() {
+        InventarioJogador inv = new InventarioJogador();
+        inv.inventarioGeral.clear();
+        return inv;
+    }
+
     public Equipavel getItem(String nome) {
         for (Equipavel item : inventarioGeral) {
             if (item.getNome().equals(nome)) {

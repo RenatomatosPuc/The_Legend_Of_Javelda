@@ -151,7 +151,7 @@ public class LojaView extends VerticalLayout implements BeforeEnterObserver {
                         + item.preco() + ".");
                 return;
             }
-            inventarioService.getInventario().adicionarItem(item.fabrica().get());
+            inventarioService.adicionarItem(item.fabrica().get());
             Notification.show(item.nome() + " comprado por " + item.preco() + " de ouro!");
             UI.getCurrent().navigate(InventarioView.class);
         } catch (IOException ex) {
