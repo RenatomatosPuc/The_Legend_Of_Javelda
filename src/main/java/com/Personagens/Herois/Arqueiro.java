@@ -66,9 +66,4 @@ public class Arqueiro extends Heroi {
         return usarHabilidadeEspecial(target);
     }
 
-    @Override
-    public double atacar(Combatente target) {
-
-        throw new UnsupportedOperationException("Unimplemented method 'atacar'");
-    }
 }

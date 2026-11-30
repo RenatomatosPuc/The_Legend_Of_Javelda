@@ -283,7 +283,8 @@ public class CsvSaveService {
 
     public List<Heroi> getEquipe() {
         try {
-            return carregarHerois(HEROIS_CSV);
+            // return carregarHerois(HEROIS_CSV);
+            return carregarGuilda();
         } catch (IOException e) {
             Notification.show("Erro ao carregar membros da equipe: " + e.getMessage());
             return List.of();

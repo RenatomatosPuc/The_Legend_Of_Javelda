@@ -5,7 +5,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
@@ -28,14 +27,23 @@ public class GuildaService {
     public GuildaService(CsvSaveService csvSaveService) {
         this.csvSaveService = csvSaveService;
         try {
-            this.membros = csvSaveService.carregarGuilda();
+            this.membros = new ArrayList<>(csvSaveService.carregarGuilda());
         } catch (IOException e) {
             throw new UncheckedIOException("Erro ao carregar a guilda: " + e.getMessage(), e);
         }
     }
 
+    private void salvarNoCsv() {
+        try {
+            csvSaveService.salvarGuilda(membros);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Erro ao salvar a guilda no CSV: " + e.getMessage(), e);
+        }
+    }
+
     public void adicionar(Heroi heroi) {
         membros.add(heroi);
+        salvarNoCsv(); // Persiste automaticamente no arquivo físico
     }
 
     public List<Heroi> listarMembros() {
@@ -63,7 +71,10 @@ public class GuildaService {
 
     public void dispensar(Heroi selecionado) {
         int id = selecionado.getId();
-        membros.removeIf(heroi -> heroi.getId() == id);
+        boolean removido = membros.removeIf(heroi -> heroi.getId() == id);
+        if (removido) {
+            salvarNoCsv(); // Persiste automaticamente no arquivo físico
+        }
     }
 
     public int proximoId(List<Heroi> lista) {

@@ -85,32 +85,40 @@ public class Batalha {
     // Executa a ação escolhida para o herói atual e avança o fluxo dos turnos.
     public void executarAcaoHeroiAtual(Acao acao, Personagem alvo) {
         Heroi heroiAtual = getHeroiAtual();
+
+        // LOGS DE DEPURO (Olhe o terminal da sua IDE ao clicar em confirmar)
+        System.out.println("DEBUG Batalha -> Ação recebida: " + acao);
+        System.out.println("DEBUG Batalha -> Herói atual: " + (heroiAtual != null ? heroiAtual.getNome() : "NULO"));
+        System.out.println("DEBUG Batalha -> Alvo selecionado: " + (alvo != null ? alvo.getNome() : "NULO"));
+
         if (heroiAtual == null || alvo == null) {
+            System.out.println("DEBUG Batalha -> Ação cancelada: Herói ou Alvo é nulo!");
             return;
         }
 
         switch (acao) {
             case ATACAR -> {
-                heroiAtual.atacar(alvo);
+                double dano = heroiAtual.atacar(alvo);
+                registrar(heroiAtual.getNome() + " atacou " + alvo.getNome() + " causando " + dano + " de dano.");
             }
-            // heroiAtual.usarHabilidadeEspecial(alvo);
             case HABILIDADE -> {
-                // Executa a habilidade especial direcionada ao alvo escolhido no ComboBox
                 heroiAtual.usarHabilidadeEspecial(alvo);
                 registrar(heroiAtual.getNome() + " usou sua habilidade especial em " + alvo.getNome() + "!");
             }
-
             case ITEM -> {
-                registrar(heroiAtual.getNome() + " usou o item " + heroiAtual.getItemSelecionado().getNome() + " em "
-                        + alvo.getNome() + ".");
-                heroiAtual.usarItemSelecionado(alvo);
+                if (heroiAtual.getItemSelecionado() != null) {
+                    registrar(heroiAtual.getNome() + " usou o item " + heroiAtual.getItemSelecionado().getNome()
+                            + " em " + alvo.getNome() + ".");
+                    heroiAtual.usarItemSelecionado(alvo);
+                } else {
+                    registrar(heroiAtual.getNome() + " tentou usar um item, mas nenhum está selecionado.");
+                }
             }
         }
 
         processarCriaturasDerrotadas();
 
         indexHeroiAtual++;
-
         pularHeroisDerrotados();
 
         if (!terminou() && indexHeroiAtual >= party.size()) {
@@ -142,10 +150,10 @@ public class Batalha {
         List<Personagem> alvos = new ArrayList<>();
         switch (acao) {
             case ATACAR -> {
-                criaturas.stream()
-                        .filter(Criatura::estaVivo)
-                        .forEach(alvos::add);
-
+                alvos.addAll(
+                        criaturas.stream()
+                                .filter(Criatura::estaVivo)
+                                .toList());
             }
             case HABILIDADE -> {
                 if (heroi.getClasse() == com.Personagens.Herois.Classe.CLERIGO) {
