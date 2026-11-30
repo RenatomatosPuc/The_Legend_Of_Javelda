@@ -93,9 +93,11 @@ public class Batalha {
             case ATACAR -> {
                 heroiAtual.atacar(alvo);
             }
-
+            // heroiAtual.usarHabilidadeEspecial(alvo);
             case HABILIDADE -> {
+                // Executa a habilidade especial direcionada ao alvo escolhido no ComboBox
                 heroiAtual.usarHabilidadeEspecial(alvo);
+                registrar(heroiAtual.getNome() + " usou sua habilidade especial em " + alvo.getNome() + "!");
             }
 
             case ITEM -> {
@@ -104,9 +106,11 @@ public class Batalha {
                 heroiAtual.usarItemSelecionado(alvo);
             }
         }
+
         processarCriaturasDerrotadas();
 
         indexHeroiAtual++;
+
         pularHeroisDerrotados();
 
         if (!terminou() && indexHeroiAtual >= party.size()) {
