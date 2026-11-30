@@ -47,6 +47,18 @@ public class GuildaView extends VerticalLayout {
         this.guildaService = guildaService;
         add(new H1("Guilda"));
 
+        Span ouroLabel = new Span("Ouro: " + service.getOuro());
+        ouroLabel.getStyle().set("font-weight", "bold");
+        ouroLabel.getStyle().set("font-size", "var(--lumo-font-size-l)");
+        add(ouroLabel);
+
+        // Garante dados atualizados (nível/XP podem ter mudado após uma batalha)
+        try {
+            guildaService.recarregar();
+        } catch (UncheckedIOException e) {
+            Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+        }
+
         TextField nome = new TextField("Nome");
         Select<Classe> classe = new Select<>();
         classe.setLabel("Classe");
@@ -57,6 +69,11 @@ public class GuildaView extends VerticalLayout {
         gradeHerois.addColumn(Heroi::getNome).setHeader("Nome");
         gradeHerois.addColumn(Heroi::getClasse).setHeader("Classe");
         gradeHerois.addColumn(Heroi::getNivel).setHeader("Nível");
+        gradeHerois.addColumn(Heroi::getVidaMaxima).setHeader("Vida Máxima");
+        gradeHerois.addColumn(Heroi::getVidaAtual).setHeader("Vida Atual");
+        gradeHerois.addColumn(Heroi::getAtaque).setHeader("Ataque");
+        gradeHerois.addColumn(Heroi::getDefesa).setHeader("Defesa");
+        gradeHerois.addColumn(Heroi::getExperiencia).setHeader("Experiência");
         gradeHerois.setItemDetailsRenderer(INVENTARIO_RENDERER());
         gradeHerois.setSelectionMode(Grid.SelectionMode.SINGLE);
         gradeHerois.setItems(guildaService.listarMembros());
@@ -124,7 +141,13 @@ public class GuildaView extends VerticalLayout {
 
         Button Listar = new Button("Listar membros");
         Listar.addClickListener(event -> {
+            try {
+                guildaService.recarregar();
+            } catch (UncheckedIOException e) {
+                Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+            }
             gradeHerois.setItems(guildaService.listarMembros());
+            ouroLabel.setText("Ouro: " + service.getOuro());
         });
         try {
             guilda = service.carregarGuilda();

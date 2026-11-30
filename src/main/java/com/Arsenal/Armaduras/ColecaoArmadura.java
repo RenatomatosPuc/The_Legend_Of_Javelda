@@ -23,4 +23,8 @@ public class ColecaoArmadura {
     public Armadura getArmadura(int slot) {
         return this.colecaoArmadura.get(slot);
     }
+
+    public ArrayList<Armadura> getColecaoArmadura() {
+        return this.colecaoArmadura;
+    }
 }

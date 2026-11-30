@@ -50,6 +50,7 @@ public class Guerreiro extends Heroi {
             double dano = getAtaque() + 15;
 
             System.out.println(nome + " Fez uma investida poderosa!");
+            target.receberDano(dano);
 
             return 0;
 

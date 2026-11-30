@@ -72,13 +72,13 @@ public class Batalha {
 
     // Roda a batalha inteira (útil no console)
     public void iniciarBatalha() {
-        if (terminou()) {
-            registrar("Não há combate possível.");
-            return;
-        }
         registrar("A BATALHA COMEÇOU!");
         while (!terminou()) {
             executarRodada();
+        }
+        if (terminou()) {
+            finalizar();
+            return;
         }
     }
 

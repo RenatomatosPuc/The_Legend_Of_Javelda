@@ -1,5 +1,6 @@
 package com.thelegendofjavelda.views.Batalhas;
 
+import java.io.IOException;
 import java.util.List;
 
 import com.Batalha.Acao;
@@ -56,6 +57,12 @@ public class Batalha_1 extends BatalhaLayout {
     Button btnHabilidade = new Button("Usar habilidade");
     Button btnItem = new Button("Usar item");
     Button btnSair = new Button("Fugir");
+
+    // XP que cada herói vivo recebe ao vencer a batalha
+    double xpTotal = 20;
+
+    // Ouro que o jogador recebe ao vencer a batalha
+    int ouroGanho = 30;
 
     // Indicador visual do herói atual
     private final Span labelHeroiAtual = new Span();
@@ -134,6 +141,11 @@ public class Batalha_1 extends BatalhaLayout {
             seletorAlvo.clear();
             seletorAlvo.setVisible(false);
             confirmarAlvo.setVisible(false);
+
+            // Fim da batalha (vitória ou derrota): fecha a tela e volta para a Jornada
+            if (batalha.terminou()) {
+                finalizarBatalha();
+            }
         });
 
         // Estilização
@@ -165,6 +177,32 @@ public class Batalha_1 extends BatalhaLayout {
 
         tela.add(arena);
         add(tela);
+    }
+
+    private void finalizarBatalha() {
+        if (batalha.equipeVenceu()) {
+            entregarRecompensas();
+            Notification.show(
+                    "Vitória! Cada herói vivo ganhou " + xpTotal + " de XP e você recebeu " + ouroGanho + " de ouro.");
+        } else {
+            Notification.show("Sua equipe foi derrotada...");
+        }
+        getUI().ifPresent(ui -> ui.navigate(JornadaView.class));
+    }
+
+    // Dá o XP aos heróis vivos, soma o ouro ao jogador e grava tudo em CSV
+    private void entregarRecompensas() {
+        for (Heroi heroi : equipeHerois) {
+            if (heroi.estaVivo()) {
+                heroi.receberExperiencia(xpTotal);
+            }
+        }
+        try {
+            service.salvarGuilda(equipeHerois);
+            service.adicionarOuro(ouroGanho);
+        } catch (IOException e) {
+            Notification.show("Erro ao salvar o progresso: " + e.getMessage());
+        }
     }
 
     Div criarPainelInimigo(String nome, int vida) {

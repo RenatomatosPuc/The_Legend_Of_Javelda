@@ -50,6 +50,7 @@ public class Clerigo extends Heroi {
             consumirEsforco();
 
             System.out.println(nome + " utilizou sua habilidade especial!");
+            // target.setVidaAtual(target.getVidaAtual() + 20);
 
             return 0;
 

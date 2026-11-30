@@ -49,6 +49,7 @@ public class Arqueiro extends Heroi {
             double dano = getAtaque() + 20;
 
             System.out.println(nome + " atirou uma flecha de fogo!");
+            target.receberDano(dano);
 
             return 0;
 

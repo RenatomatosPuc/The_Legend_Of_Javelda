@@ -281,6 +281,73 @@ public class CsvSaveService {
         throw new IllegalStateException("campanha_concluida inválido na linha " + (linha + 1) + " de " + BATALHA_CSV);
     }
 
+    // Ouro do jogador: primeira coluna da linha CAMPANHA do batalha.csv
+    public synchronized int getOuro() {
+        try {
+            List<String> linhas = Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8);
+            for (int i = 1; i < linhas.size(); i++) {
+                String[] campos = linhas.get(i).split(",", -1);
+                if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                    return Integer.parseInt(campos[0].trim());
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            LOGGER.warning("Não foi possível ler o ouro: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    // Soma ouro ao saldo do jogador e grava no batalha.csv
+    public synchronized void adicionarOuro(int quantidade) throws IOException {
+        if (quantidade <= 0) {
+            return;
+        }
+        List<String> linhas = new ArrayList<>(Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8));
+        for (int i = 1; i < linhas.size(); i++) {
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                int atual;
+                try {
+                    atual = Integer.parseInt(campos[0].trim());
+                } catch (NumberFormatException e) {
+                    atual = 0;
+                }
+                campos[0] = Integer.toString(atual + quantidade);
+                linhas.set(i, String.join(",", campos));
+                Files.write(BATALHA_CSV, linhas, StandardCharsets.UTF_8);
+                return;
+            }
+        }
+        throw new IOException("Linha CAMPANHA não encontrada em " + BATALHA_CSV);
+    }
+
+    // Desconta ouro do saldo do jogador; retorna false se o saldo for insuficiente
+    public synchronized boolean gastarOuro(int quantidade) throws IOException {
+        if (quantidade <= 0) {
+            return true;
+        }
+        List<String> linhas = new ArrayList<>(Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8));
+        for (int i = 1; i < linhas.size(); i++) {
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                int atual;
+                try {
+                    atual = Integer.parseInt(campos[0].trim());
+                } catch (NumberFormatException e) {
+                    atual = 0;
+                }
+                if (atual < quantidade) {
+                    return false;
+                }
+                campos[0] = Integer.toString(atual - quantidade);
+                linhas.set(i, String.join(",", campos));
+                Files.write(BATALHA_CSV, linhas, StandardCharsets.UTF_8);
+                return true;
+            }
+        }
+        throw new IOException("Linha CAMPANHA não encontrada em " + BATALHA_CSV);
+    }
+
     public List<Heroi> getEquipe() {
         try {
             // return carregarHerois(HEROIS_CSV);

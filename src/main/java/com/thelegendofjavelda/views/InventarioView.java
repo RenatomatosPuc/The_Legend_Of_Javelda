@@ -26,6 +26,7 @@ import com.Arsenal.Equipavel;
 import com.Arsenal.InventarioJogador;
 import com.Personagens.Herois.Heroi;
 import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.thelegendofjavelda.persistence.InventarioService;
 
 @Route(value = "inventario", layout = MainLayout.class)
 public class InventarioView extends VerticalLayout implements BeforeEnterObserver {
@@ -37,12 +38,12 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
     private Grid<Equipavel> gridGeral;
     private Grid<Heroi> gridEquipe;
 
-    public InventarioView(CsvSaveService service) {
+    public InventarioView(CsvSaveService service, InventarioService inventarioService) {
         this.service = service;
         add(new H1("Inventário Geral e Equipamentos"));
 
-        // Inicializa o inventário do jogador
-        inventarioJogador = new InventarioJogador();
+        // Usa o inventário compartilhado do jogador (o mesmo que a Loja preenche)
+        inventarioJogador = inventarioService.getInventario();
 
         HorizontalLayout gridLayout = new HorizontalLayout();
         gridLayout.setSizeFull();
