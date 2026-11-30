@@ -5,7 +5,6 @@ import com.Personagens.Personagem;
 import com.Personagens.Criaturas.Criatura;
 import com.Personagens.Herois.Heroi;
 import com.vaadin.flow.component.notification.Notification;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

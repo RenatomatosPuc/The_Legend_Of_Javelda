@@ -108,6 +108,13 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
         return this.experiencia;
     }
 
+public void recuperarVida() {
+    if (estaVivo()) {
+        setVidaAtual(getVidaMaxima());
+    }
+}
+
+
     public void subirNivel() {
 
         setNivel(getNivel() + 1);
@@ -138,7 +145,7 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
     }
 
     @Override
-    public double atacar(Personagem target) {
+    public double atacar(Combatente target) {
 
         if (target == null || !target.estaVivo()) {
 
