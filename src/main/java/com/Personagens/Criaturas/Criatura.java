@@ -43,7 +43,6 @@ public abstract class Criatura extends Personagem {
     }
 
     public double ataqueEspecial(Combatente target) {
-        // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'ataqueEspecial'");
     }
 }

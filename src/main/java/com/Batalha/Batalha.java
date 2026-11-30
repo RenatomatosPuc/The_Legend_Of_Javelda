@@ -8,6 +8,7 @@ import com.vaadin.flow.component.notification.Notification;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class Batalha {
 
@@ -17,6 +18,8 @@ public class Batalha {
     private final List<Criatura> criaturas;
     private final List<String> log = new ArrayList<>();
     private int indexHeroiAtual = 0;
+    // ALTERAÇÃO: usado para sortear qual herói cada criatura ataca.
+    private final Random random = new Random();
 
     private double xpTotal;
     private boolean xpDistribuido = false;
@@ -181,7 +184,6 @@ public class Batalha {
         return alvos;
     }
 
-    // Uma rodada: o Vaadin pode chamar isso a cada clique
     public void executarRodada() {
         if (terminou()) {
             finalizar();
@@ -231,7 +233,8 @@ public class Batalha {
             if (party.isEmpty())
                 break;
 
-            Heroi alvo = party.get(0);
+            // o alvo é sorteado entre os heróis vivos
+            Heroi alvo = party.get(random.nextInt(party.size()));
             double dano = criatura.atacar(alvo);
             registrar(criatura.getNome() + " atacou " + alvo.getNome()
                     + " causando " + dano + " de dano.");

@@ -40,7 +40,7 @@ public class InventarioJogador {
         return item != null && inventarioGeral.remove(item);
     }
 
-    // Inventário vazio (usado ao carregar do CSV)
+    // Inventário vazio
     public static InventarioJogador vazio() {
         InventarioJogador inv = new InventarioJogador();
         inv.inventarioGeral.clear();

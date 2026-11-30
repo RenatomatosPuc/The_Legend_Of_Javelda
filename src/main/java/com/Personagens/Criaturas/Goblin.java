@@ -11,13 +11,13 @@ public class Goblin extends Criatura {
 
         super(
                 "Goblin",
-                50 + (nivel - 1) * 5,
+                200 + (nivel - 1) * 5,
                 5 + (nivel - 1) * 1,
                 10 + (nivel - 1) * 2,
                 "Comum",
                 7 + (nivel - 1) * 1,
                 nivel,
-                50 + (nivel - 1) * 5,
+                200 + (nivel - 1) * 5,
                 true);
 
         setEsforco(4);

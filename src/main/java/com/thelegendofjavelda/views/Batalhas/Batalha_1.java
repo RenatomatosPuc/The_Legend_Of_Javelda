@@ -59,13 +59,15 @@ public class Batalha_1 extends BatalhaLayout {
     Button btnSair = new Button("Fugir");
 
     // XP que cada herói vivo recebe ao vencer a batalha
-    double xpTotal = 20;
+    double xpTotal = 60;
 
     // Ouro que o jogador recebe ao vencer a batalha
-    int ouroGanho = 30;
+    int ouroGanho = 50;
 
     // Indicador visual do herói atual
     private final Span labelHeroiAtual = new Span();
+
+    private final Span textoVidaEquipe = new Span();
 
     private final ComboBox<Personagem> seletorAlvo = new ComboBox<>("Selecionar alvo");
     Button confirmarAlvo = new Button("Confirmar alvo");
@@ -134,6 +136,10 @@ public class Batalha_1 extends BatalhaLayout {
 
             batalha.executarAcaoHeroiAtual(acaoPendente, alvoSelecionado);
             Notification.show("Ação " + acaoPendente + " executada em " + alvoSelecionado.getNome() + "!");
+
+            List<String> linhasLog = batalha.getLog();
+            mensagem.setText(String.join(" | ",
+                    linhasLog.subList(Math.max(0, linhasLog.size() - 4), linhasLog.size())));
 
             atualizarbarras();
             atualizarHeroiAtualLabel();
@@ -218,7 +224,8 @@ public class Batalha_1 extends BatalhaLayout {
     Div criarPainelEquipe(int vida) {
         HorizontalLayout cabecalho = new HorizontalLayout(
                 new Span("Equipe"),
-                new Span("Nível"));
+                new Span("Nível"),
+                textoVidaEquipe); // ALTERAÇÃO
 
         barraEquipe.setValue(vida / 100.0);
         barraEquipe.setThemeVariant(ProgressBarVariant.LUMO_ERROR, true);
@@ -232,21 +239,19 @@ public class Batalha_1 extends BatalhaLayout {
         inimigosAtivos = batalha.getCriaturas();
         equipeAtiva = batalha.getHerois();
 
-        if (!inimigosAtivos.isEmpty()) {
-            double vidaAtualInimigos = inimigosAtivos.stream().mapToDouble(Criatura::getVidaAtual).sum();
-            double vidaMaximaInimigos = inimigosAtivos.stream().mapToDouble(Criatura::getVidaMaxima).sum();
-            if (vidaMaximaInimigos > 0) {
-                barraInimigo.setValue(vidaAtualInimigos / vidaMaximaInimigos);
-            }
-        }
+        // a barra dos inimigos soma a vida de TODAS as criaturas da missão, para a
+        // barra não voltar quando uma
+        // morre.
+        double vidaAtualInimigos = criaturas.stream().mapToDouble(Criatura::getVidaAtual).sum();
+        double vidaMaximaInimigos = criaturas.stream().mapToDouble(Criatura::getVidaMaxima).sum();
+        barraInimigo.setValue(vidaMaximaInimigos > 0 ? vidaAtualInimigos / vidaMaximaInimigos : 0);
 
-        if (!equipeAtiva.isEmpty()) {
-            double vidaAtualTotal = equipeAtiva.stream().mapToDouble(Heroi::getVidaAtual).sum();
-            double vidaMaximaTotal = equipeAtiva.stream().mapToDouble(Heroi::getVidaMaxima).sum();
-            if (vidaMaximaTotal > 0) {
-                barraEquipe.setValue(vidaAtualTotal / vidaMaximaTotal);
-            }
-        }
+        // a barra da equipe é a soma da vida de TODOS os heróis
+
+        double vidaAtualEquipe = equipeHerois.stream().mapToDouble(Heroi::getVidaAtual).sum();
+        double vidaMaximaEquipe = equipeHerois.stream().mapToDouble(Heroi::getVidaMaxima).sum();
+        barraEquipe.setValue(vidaMaximaEquipe > 0 ? vidaAtualEquipe / vidaMaximaEquipe : 0);
+        textoVidaEquipe.setText(Math.round(vidaAtualEquipe) + " / " + Math.round(vidaMaximaEquipe));
     }
 
     void atualizarHeroiAtualLabel() {
