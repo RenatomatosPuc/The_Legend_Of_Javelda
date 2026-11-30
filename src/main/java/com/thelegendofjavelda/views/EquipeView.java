@@ -1,24 +1,19 @@
 package com.thelegendofjavelda.views;
 
-import java.util.Set;
-import java.util.logging.Logger;
+
 import java.util.stream.Stream;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 
-import com.Personagens.Herois.Arqueiro;
-import com.Personagens.Herois.Classe;
-import com.Personagens.Herois.Clerigo;
-import com.Personagens.Herois.Guerreiro;
+
 import com.Personagens.Herois.Heroi;
-import com.Personagens.Herois.Mago;
 import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.thelegendofjavelda.persistence.GuildaService;
+import com.thelegendofjavelda.persistence.LogService;
+
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
@@ -36,13 +31,12 @@ import com.vaadin.flow.router.Route;
 @Route(value = "equipe", layout = MainLayout.class)
 public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
     private static final Path DATA = Path.of("data");
-    private static final Path GUILDA_CSV = DATA.resolve("guilda.csv");
+    
     private static final Path HEROIS_CSV = DATA.resolve("heroes.csv");
     private Heroi arrastado;
 
     public final CsvSaveService service;
-
-    public EquipeView(CsvSaveService service) {
+    public EquipeView(CsvSaveService service, GuildaService guildaService) {
         addClassName("equipe-view");
         this.service = service;
         add(new H1("Equipe"));
@@ -69,7 +63,7 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
             equipe.addAll(
                     service.carregarHerois(HEROIS_CSV));
             guilda.addAll(
-                    service.carregarHerois(GUILDA_CSV));
+                    guildaService.listarMembros());
         } catch (IOException e) {
             Notification.show("Erro ao carregar membros da guilda: " + e.getMessage());
         }
@@ -83,7 +77,14 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
         grade.addDropListener(e -> {
             gradeView.addItem(arrastado);
             gradeEquipeView.removeItem(arrastado);
-            salvarEquipe(gradeEquipeView.getItems().toList());
+            try{
+                service.salvarEquipe(gradeEquipeView.getItems().toList());
+                service.salvarGuilda(gradeView.getItems().toList());
+            } catch (IOException err) {
+                Notification.show("Erro ao salvar equipe: " + err.getMessage());
+                LogService.logErro("Erro ao salvar equipe: " + err.getMessage());
+            }
+            LogService.logOK("Membro removido da equipe: " + arrastado.getNome() + " - " + arrastado.getClasse());
         });
         grade.addDragEndListener(e -> {
             arrastado = null;
@@ -102,6 +103,7 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
                 return;
             }
             gradeEquipeView.addItem(arrastado);
+            LogService.logOK("Membro adicionado à equipe: " + arrastado.getNome() + " - " + arrastado.getClasse());
         });
         gradeEquipe.addDragEndListener(e -> {
             arrastado = null;
@@ -113,12 +115,19 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
         salvarButton.addClickListener(event -> {
             if (gradeEquipeView.getItems().toList().isEmpty()) {
                 Notification.show("Nenhum membro selecionado para salvar.");
+                LogService.logErro("Erro ao salvar equipe: Nenhum membro selecionado.");
                 return;
             }
 
-            salvarEquipe(gradeEquipeView.getItems().toList());
+            try{
+                service.salvarEquipe(gradeEquipeView.getItems().toList());
+            } catch (IOException err) {
+                Notification.show("Erro ao salvar equipe: " + err.getMessage());
+                LogService.logErro("Erro ao salvar equipe: " + err.getMessage());
+            }
             grade.setPartNameGenerator(item -> gradeEquipeView.getItems().toList().contains(item) ? "addEquipe" : null);
             grade.getDataProvider().refreshAll();
+            LogService.logOK("Equipe salva com sucesso.");
         });
 
         HorizontalLayout gradesLayout = new HorizontalLayout(grade, gradeEquipe);
@@ -126,34 +135,7 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
         add(salvarButton, gradesLayout);
     }
 
-    private static void salvarEquipe(List<Heroi> listaEquipe) {
-        try (BufferedWriter writer = Files.newBufferedWriter(
-                HEROIS_CSV,
-                java.nio.charset.StandardCharsets.UTF_8,
-                java.nio.file.StandardOpenOption.CREATE,
-                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
-                java.nio.file.StandardOpenOption.WRITE)) {
-            writer.write("id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa");
-            writer.newLine();
-            for (Heroi heroi : listaEquipe) {
-                writer.write(heroi.getId() + "," +
-                        heroi.getNome() + "," +
-                        heroi.getClasse() + "," +
-                        heroi.getNivel() + "," +
-                        heroi.getVidaMaxima() + "," +
-                        heroi.getVidaAtual() + "," +
-                        heroi.getAtaque() + "," +
-                        heroi.getDefesa());
-                writer.newLine();
-            }
-        } catch (IOException e) {
-            Notification.show("Não foi possível salvar a Equipe: " + e.getMessage());
-            return;
-        }
-
-        Notification.show("Equipe salva com sucesso.");
-    }
-
+    @SuppressWarnings("null")
     private static Grid<Heroi> setUpGrid() {
         Grid<Heroi> grade = new Grid<>();
         grade.addColumn(Heroi::getNome).setHeader("Nome");
@@ -171,6 +153,7 @@ public class EquipeView extends VerticalLayout implements BeforeEnterObserver {
             return service.carregarHerois(HEROIS_CSV);
         } catch (IOException e) {
             Notification.show("Erro ao carregar membros da equipe: " + e.getMessage());
+            LogService.logErro("Erro ao carregar membros da equipe: " + e.getMessage());
             return List.of();
         }
     }

@@ -32,6 +32,7 @@ import com.Personagens.*;
 import com.Personagens.Herois.*;
 import com.thelegendofjavelda.persistence.CsvSaveService;
 import com.thelegendofjavelda.persistence.GuildaService;
+import com.thelegendofjavelda.persistence.LogService;
 
 @Route(value = "guilda", layout = MainLayout.class)
 public class GuildaView extends VerticalLayout {
@@ -84,6 +85,8 @@ public class GuildaView extends VerticalLayout {
             try {
                 guildaService.recrutar(nomeHeroi, classeHeroi);
                 gradeHerois.setItems(guildaService.listarMembros());
+                LogService.logOK("Membro recrutado: " + nomeHeroi + " - " + classeHeroi);
+                LogService.logOK("Guilda atualizada: " + guildaService.listarMembros());
 
                 nome.clear();
                 classe.clear();
@@ -91,8 +94,10 @@ public class GuildaView extends VerticalLayout {
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             } catch (UncheckedIOException e) {
                 Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+                LogService.logErro("Erro ao recrutar membro: " + e.getMessage());
             } catch (IllegalArgumentException e) {
                 Notification.show("Erro ao recrutar membro: " + e.getMessage());
+                LogService.logErro("Erro ao recrutar membro: " + e.getMessage());
             }
         });
 
@@ -118,16 +123,25 @@ public class GuildaView extends VerticalLayout {
             try {
                 guilda = service.carregarGuilda();
             } catch (IOException e) {
+                LogService.logErro("Erro ao carregar guilda: " + e.getMessage());
                 Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
             }
         });
 
-        Button Listar = new Button("Listar membros");
+        Button Listar = new Button("Salvar Guilda");
         Listar.addClickListener(event -> {
-            gradeHerois.setItems(guildaService.listarMembros());
+            try{
+                service.salvarGuilda(guilda);
+                Notification.show("Guilda salva com sucesso.")
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            } catch (IOException e) {
+                Notification.show("Não foi possível salvar a Guilda: " + e.getMessage())
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
         });
         try {
             guilda = service.carregarGuilda();
+            gradeHerois.setItems(guilda);
         } catch (IOException e) {
             Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
         }
