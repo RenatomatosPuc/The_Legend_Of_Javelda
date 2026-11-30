@@ -73,24 +73,7 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
 
         // Carrega os membros salvos da equipe com segurança contra arquivos
         // corrompidos/ausentes
-        List<Heroi> equipeCarregada = new ArrayList<>();
-        try {
-            Files.createDirectories(DATA);
-            if (service.existeCampanha()) {
-                if (!Files.exists(HEROIS_CSV) || Files.size(HEROIS_CSV) == 0) {
-                    Files.writeString(HEROIS_CSV, "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa\n");
-                } else {
-                    try {
-                        equipeCarregada = service.carregarHerois(HEROIS_CSV);
-                    } catch (Exception e) {
-                        // Se o arquivo estiver corrompido, reseta com o cabeçalho padrão
-                        Files.writeString(HEROIS_CSV, "id,nome,classe,nivel,vidaMaxima,vidaAtual,ataque,defesa\n");
-                    }
-                }
-            }
-        } catch (IOException e) {
-            Notification.show("Erro ao carregar equipe: " + e.getMessage());
-        }
+        List<Heroi> equipeCarregada = service.getEquipe();
         gridEquipe.setItems(equipeCarregada);
 
         gridLayout.add(gridGeral, gridEquipe);
