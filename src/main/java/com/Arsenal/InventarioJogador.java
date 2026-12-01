@@ -3,6 +3,7 @@ package com.Arsenal;
 import java.util.ArrayList;
 import java.util.List;
 import com.Arsenal.Armas.ColecaoArma;
+import com.Arsenal.Itens.Pocoes.ColecaoPocao;
 import com.Arsenal.Armaduras.ColecaoArmadura;
 
 public class InventarioJogador {

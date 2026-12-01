@@ -58,6 +58,7 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
         headerEquipe.join(gridEquipe.getColumns().toArray(new Grid.Column[0]))
                 .setText("Membros da Guilda (selecione um herói)");
 
+<<<<<<< HEAD
         // --- Botões de equipar / desequipar ---
         Button equipar = new Button("Equipar item selecionado no herói selecionado", e -> equiparSelecionado());
         equipar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -65,6 +66,12 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
         Button tirarArmadura = new Button("Desequipar armadura", e -> desequipar(1));
         Button tirarUtilitario = new Button("Desequipar utilitário", e -> desequipar(2));
         HorizontalLayout botoes = new HorizontalLayout(equipar, tirarArma, tirarArmadura, tirarUtilitario);
+=======
+        // Carrega os membros salvos da equipe com segurança contra arquivos
+        // corrompidos/ausentes
+        List<Heroi> equipeCarregada = service.getEquipe();
+        gridEquipe.setItems(equipeCarregada);
+>>>>>>> 0a870ac5da5288a82c2e8bc75ce9393426aa5b81
 
         HorizontalLayout gridLayout = new HorizontalLayout(gridGeral, gridEquipe);
         gridLayout.setSizeFull();

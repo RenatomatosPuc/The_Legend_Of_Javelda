@@ -55,6 +55,29 @@ vaadin-side-nav-item::part(label) {
   color: #d38f07;
 }
 
+vaadin-radio-group.filtros::part(label) {
+  color: #d38f07;
+  font-weight: bold;
+}
+
+vaadin-radio-button.filtros::part(group-field) {
+  color: #d38f07;
+  gap: 5px;
+}
+
+vaadin-radio-button::part(radio) {
+  color: #d38f07;
+}
+
+vaadin-radio-button[checked]::part(radio) {
+  background-color: #d38f07;
+  color: #171c24;
+}
+
+vaadin-radio-button {
+  --vaadin-radio-button-label-color: #d38f07;
+}
+
 vaadin-grid {
   background-color: #252d38;
   color: #d38f07;
@@ -250,6 +273,7 @@ vaadin-confirm-dialog > [slot="confirm-button"] {
   max-height: 60%;
   left: 5%;
   bottom: 15%;
+  gap: 5px;
 }
 
 .painel-escolhas{

@@ -187,4 +187,13 @@ public class GuildaService {
                 .max()
                 .orElse(0) + 1;
     }
+
+    public boolean salvarGuilda() {
+        try {
+            csvSaveService.salvarGuilda(membros);
+            return true;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Erro ao salvar a guilda: " + e.getMessage(), e);
+        }
+    }
 }
