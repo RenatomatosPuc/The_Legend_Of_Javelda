@@ -5,47 +5,7 @@ import com.Exceptions.UltimateOnRechargeException;
 
 public class Esqueleto extends Criatura {
 
-    public Esqueleto(
-            String nome,
-            int vidaMaxima,
-            double defesa,
-            double ataque,
-            String rankPerigo,
-            int velocidade,
-            int nivel,
-            int vidaAtual,
-            boolean estaVivo) {
-
-        super(
-                nome,
-                vidaMaxima,
-                defesa,
-                ataque,
-                rankPerigo,
-                velocidade,
-                nivel,
-                vidaAtual,
-                estaVivo);
-
-        setEsforco(6);
-    }
-
-    public Esqueleto(String nome, int nivel) {
-
-        super(
-                nome,
-                80 + (nivel - 1) * 10,
-                10 + (nivel - 1) * 2,
-                15 + (nivel - 1) * 3,
-                "C",
-                8,
-                nivel,
-                80 + (nivel - 1) * 10,
-                true);
-
-        setEsforco(6);
-    }
-
+  
     public Esqueleto(int nivel) {
 
         super(

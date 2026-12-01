@@ -1,5 +1,6 @@
 package com.thelegendofjavelda.views.Batalhas;
 
+import java.io.IOException;
 import java.util.List;
 
 import com.Batalha.Acao;
@@ -17,10 +18,11 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.progressbar.ProgressBarVariant;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.DownloadHandler;
@@ -41,12 +43,11 @@ public class Batalha_1 extends BatalhaLayout {
     ProgressBar barraEquipe;
     List<Criatura> inimigosAtivos;
     List<Heroi> equipeAtiva;
-    private int vida = 100;
     List<Criatura> criaturas;
     List<Heroi> equipeHerois;
     Batalha batalha;
 
-    Div painelEscolhas = new Div();
+    HorizontalLayout painelEscolhas = new HorizontalLayout();
     Div mensagem = new Div();
     Div painelInimigo;
     Div painelEquipe;
@@ -59,22 +60,28 @@ public class Batalha_1 extends BatalhaLayout {
     Button btnItem = new Button("Usar item");
     Button btnSair = new Button("Fugir");
 
+    // XP que cada herói vivo recebe ao vencer a batalha
+    double xpTotal = 60;
+
+    // Ouro que o jogador recebe ao vencer a batalha
+    int ouroGanho = 50;
+
+    // Indicador visual do herói atual
+    private final Span labelHeroiAtual = new Span();
+
+    private final Span textoVidaEquipe = new Span();
+
     private final ComboBox<Personagem> seletorAlvo = new ComboBox<>("Selecionar alvo");
     Button confirmarAlvo = new Button("Confirmar alvo");
     private Acao acaoPendente;
 
     public Batalha_1(CsvSaveService service) {
-        // A missão gera criaturas novas; a equipe vem do save da campanha.
+        this.service = service;
         Missao missao_1 = new MissaoFloresta(service.getDificuldade(), 100);
 
         criaturas = missao_1.getCriaturas();
         equipeHerois = service.getEquipe();
         batalha = new Batalha(equipeHerois, criaturas);
-
-        // As barras são criadas antes dos painéis que as exibem.
-        seletorAlvo.setVisible(false);
-        confirmarAlvo.setVisible(false);
-        painelEscolhas.add(seletorAlvo, confirmarAlvo);
 
         barraInimigo = new ProgressBar();
         barraEquipe = new ProgressBar();
@@ -85,25 +92,34 @@ public class Batalha_1 extends BatalhaLayout {
         painelInimigo = criarPainelInimigo("Nome", 100);
         painelEquipe = criarPainelEquipe(100);
 
-        mensagem.setText("mensagem atual");
-        atualizarbarras();
+        spriteHandler = DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_goblin.png",
+                "sprite_goblin.png");
+        spriteEquipeHandler = DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_equipe.png",
+                "sprite_equipe.png");
 
+        spriteInimigo = new Image(spriteHandler, "sprite_goblin.png");
+        spriteEquipe = new Image(spriteEquipeHandler, "sprite_equipe.png");
+
+        mensagem.setText("Escolha uma ação!");
+
+        atualizarbarras();
+        atualizarHeroiAtualLabel();
+
+        // Listener do botão Atacar
         btnAtacar.addClickListener(event -> {
             prepararEscolhaDeAlvo(Acao.ATACAR);
-            atualizarbarras();
-            mensagem.setText("Ação 1 executada!");
+            mensagem.setText("Selecione a criatura que deseja atacar!");
         });
 
+        // Listener do botão Usar Habilidade Especial (Agora ativa a seleção de alvos)
         btnHabilidade.addClickListener(event -> {
             prepararEscolhaDeAlvo(Acao.HABILIDADE);
-            atualizarbarras();
-            mensagem.setText("Ação 2 executada!");
+            mensagem.setText("Selecione o alvo para a habilidade especial!");
         });
 
         btnItem.addClickListener(event -> {
             prepararEscolhaDeAlvo(Acao.ITEM);
-            atualizarbarras();
-            mensagem.setText("Ação 3 executada!");
+            mensagem.setText("Selecione o alvo para o item!");
         });
 
         btnSair.addClickListener(event -> {
@@ -111,49 +127,95 @@ public class Batalha_1 extends BatalhaLayout {
             getUI().ifPresent(ui -> ui.navigate(JornadaView.class));
         });
 
+        // Confirmação do alvo selecionado na ComboBox (Funciona tanto para Ataque
+        // quanto para Habilidade)
         confirmarAlvo.addClickListener(event -> {
-            // A ação só é executada depois que o jogador confirma um alvo.
             Personagem alvoSelecionado = seletorAlvo.getValue();
             if (alvoSelecionado == null) {
                 Notification.show("Selecione um alvo antes de confirmar.");
                 return;
             }
+
             batalha.executarAcaoHeroiAtual(acaoPendente, alvoSelecionado);
-            Notification.show("Ação " + acaoPendente + " executada no alvo " + alvoSelecionado.getNome() + "!"
-                    + alvoSelecionado.getVidaAtual());
+            Notification.show("Ação " + acaoPendente + " executada em " + alvoSelecionado.getNome() + "!");
+
+            List<String> linhasLog = batalha.getLog();
+            mensagem.setText(String.join(" | ",
+                    linhasLog.subList(Math.max(0, linhasLog.size() - 4), linhasLog.size())));
+
             atualizarbarras();
+            atualizarHeroiAtualLabel();
 
             seletorAlvo.clear();
             seletorAlvo.setVisible(false);
             confirmarAlvo.setVisible(false);
+
+            // Fim da batalha (vitória ou derrota): fecha a tela e volta para a Jornada
+            if (batalha.terminou()) {
+                finalizarBatalha();
+            }
         });
 
+        // Estilização
+        spriteEquipe.addClassName("grupo-equipe");
+        spriteInimigo.addClassName("grupo-inimigo");
         painelEquipe.addClassName("placa-equipe");
         painelInimigo.addClassName("placa-inimigo");
-
         painelEscolhas.addClassName("painel-escolhas");
         tela.addClassName("tela-batalha");
         arena.addClassName("arena");
         mensagem.addClassName("mensagem-batalha");
 
-        arena.add(painelInimigo, painelEquipe);
+        labelHeroiAtual.getStyle().set("font-weight", "bold");
+        labelHeroiAtual.getStyle().set("color", "var(--lumo-primary-text-color)");
 
-        painelEscolhas.add(btnAtacar);
-        painelEscolhas.add(btnHabilidade);
-        painelEscolhas.add(btnItem);
-        painelEscolhas.add(btnSair);
+        seletorAlvo.setWidth("220px");
+        seletorAlvo.getStyle().set("opacity", "1.0");
+        seletorAlvo.getStyle().set("background-color", "white");
+        seletorAlvo.getStyle().set("border-radius", "4px");
+        seletorAlvo.setVisible(false);
+        confirmarAlvo.setVisible(false);
+
+        painelEscolhas.setAlignItems(Alignment.BASELINE);
+        painelEscolhas.add(labelHeroiAtual, btnAtacar, btnHabilidade, btnItem, btnSair, seletorAlvo, confirmarAlvo);
+
+        arena.add(painelInimigo, spriteInimigo, spriteEquipe, painelEquipe);
         arena.add(painelEscolhas);
         arena.add(mensagem);
 
         tela.add(arena);
-
         add(tela);
+    }
 
+    private void finalizarBatalha() {
+        if (batalha.equipeVenceu()) {
+            entregarRecompensas();
+            Notification.show(
+                    "Vitória! Cada herói vivo ganhou " + xpTotal + " de XP e você recebeu " + ouroGanho + " de ouro.");
+        } else {
+            Notification.show("Sua equipe foi derrotada...");
+        }
+        getUI().ifPresent(ui -> ui.navigate(JornadaView.class));
+    }
+
+    // Dá o XP aos heróis vivos, soma o ouro ao jogador e grava tudo em CSV
+    private void entregarRecompensas() {
+        for (Heroi heroi : equipeHerois) {
+            if (heroi.estaVivo()) {
+                heroi.receberExperiencia(xpTotal);
+            }
+        }
+        try {
+            service.salvarGuilda(equipeHerois);
+            service.adicionarOuro(ouroGanho);
+        } catch (IOException e) {
+            Notification.show("Erro ao salvar o progresso: " + e.getMessage());
+        }
     }
 
     Div criarPainelInimigo(String nome, int vida) {
         HorizontalLayout cabecalho = new HorizontalLayout(
-                new Span("Goblin"),
+                new Span("Inimigos"),
                 new Span("Nível"));
 
         Div placa = new Div(cabecalho, barraInimigo);
@@ -164,7 +226,8 @@ public class Batalha_1 extends BatalhaLayout {
     Div criarPainelEquipe(int vida) {
         HorizontalLayout cabecalho = new HorizontalLayout(
                 new Span("Equipe"),
-                new Span("Nível"));
+                new Span("Nível"),
+                textoVidaEquipe); // ALTERAÇÃO
 
         barraEquipe.setValue(vida / 100.0);
         barraEquipe.setThemeVariant(ProgressBarVariant.LUMO_ERROR, true);
@@ -175,39 +238,49 @@ public class Batalha_1 extends BatalhaLayout {
     }
 
     void atualizarbarras() {
-        // As barras refletem os valores atuais dos combatentes após uma ação.
         inimigosAtivos = batalha.getCriaturas();
         equipeAtiva = batalha.getHerois();
-        if (!inimigosAtivos.isEmpty()) {
-            double vidaAtual = inimigosAtivos.get(0).getVidaAtual();
-            double vidaMaxima = inimigosAtivos.get(0).getVidaMaxima();
-            barraInimigo.setValue(vidaAtual / vidaMaxima);
-        }
-        if (!equipeAtiva.isEmpty()) {
-            double vidaAtualTotal = equipeHerois.stream()
-                    .mapToDouble(Heroi::getVidaAtual)
-                    .sum();
-            double vidaMaximaTotal = equipeHerois.stream()
-                    .mapToDouble(Heroi::getVidaMaxima)
-                    .sum();
-            barraEquipe.setValue(vidaAtualTotal / vidaMaximaTotal);
+
+        // a barra dos inimigos soma a vida de TODAS as criaturas da missão, para a
+        // barra não voltar quando uma
+        // morre.
+        double vidaAtualInimigos = criaturas.stream().mapToDouble(Criatura::getVidaAtual).sum();
+        double vidaMaximaInimigos = criaturas.stream().mapToDouble(Criatura::getVidaMaxima).sum();
+        barraInimigo.setValue(vidaMaximaInimigos > 0 ? vidaAtualInimigos / vidaMaximaInimigos : 0);
+
+        // a barra da equipe é a soma da vida de TODOS os heróis
+
+        double vidaAtualEquipe = equipeHerois.stream().mapToDouble(Heroi::getVidaAtual).sum();
+        double vidaMaximaEquipe = equipeHerois.stream().mapToDouble(Heroi::getVidaMaxima).sum();
+        barraEquipe.setValue(vidaMaximaEquipe > 0 ? vidaAtualEquipe / vidaMaximaEquipe : 0);
+        textoVidaEquipe.setText(Math.round(vidaAtualEquipe) + " / " + Math.round(vidaMaximaEquipe));
+    }
+
+    void atualizarHeroiAtualLabel() {
+        Heroi heroiAtual = batalha.getHeroiAtual();
+        if (heroiAtual != null) {
+            labelHeroiAtual.setText("Vez de: " + heroiAtual.getNome() + " (" + heroiAtual.getClasse() + ")");
+        } else {
+            labelHeroiAtual.setText("Fim dos turnos dos heróis");
         }
     }
 
     private void prepararEscolhaDeAlvo(Acao acao) {
-        // Atualiza as opções do seletor conforme a ação escolhida.
         acaoPendente = acao;
         List<Personagem> alvosDisponiveis = batalha.getAlvosValidos(acao, batalha.getHeroiAtual());
+
+        if (alvosDisponiveis == null || alvosDisponiveis.isEmpty()) {
+            Notification.show("Não há alvos disponíveis para esta ação.");
+            seletorAlvo.setVisible(false);
+            confirmarAlvo.setVisible(false);
+            return;
+        }
+
         seletorAlvo.clear();
         seletorAlvo.setItems(alvosDisponiveis);
+        seletorAlvo.setItemLabelGenerator(Personagem::getNome);
 
-        boolean temAlvos = !alvosDisponiveis.isEmpty();
-        seletorAlvo.setVisible(temAlvos);
-        confirmarAlvo.setVisible(temAlvos);
-
-        if (!temAlvos) {
-            Notification.show("Não há alvos disponíveis para esta ação.");
-        }
+        seletorAlvo.setVisible(true);
+        confirmarAlvo.setVisible(true);
     }
-
 }

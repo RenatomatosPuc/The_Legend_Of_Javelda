@@ -3,8 +3,6 @@ package com.thelegendofjavelda.views;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.card.Card;
@@ -16,6 +14,8 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.Personagens.Herois.Heroi;
+import java.util.List;
 
 @Route(value = "jornada", layout = MainLayout.class)
 public class JornadaView extends Div implements BeforeEnterObserver {
@@ -75,8 +75,6 @@ public class JornadaView extends Div implements BeforeEnterObserver {
         mainLayout.add(title, atualizarMapa(mapaExibido), navButtons);
 
         add(mainLayout);
-
-        // HorizontalLayout Hlayout = new HorizontalLayout();
     }
 
     public Div atualizarMapa(int mapaExibido) {
@@ -195,6 +193,15 @@ public class JornadaView extends Div implements BeforeEnterObserver {
     }
 
     public void iniciarBatalha(int batalhaId) {
+        // Validação: Verifica se há exatamente 4 heróis na equipe da guilda
+        List<Heroi> equipe = service.getEquipe();
+        if (equipe == null || equipe.size() != 4) {
+            int qtdAtual = (equipe != null) ? equipe.size() : 0;
+            Notification.show(
+                    "A guilda precisa ter exatamente 4 heróis para a batalha! (Atualmente possui: " + qtdAtual + ")");
+            return;
+        }
+
         Notification.show("Iniciando Batalha...");
         switch (batalhaId) {
             case 1:
@@ -228,5 +235,4 @@ public class JornadaView extends Div implements BeforeEnterObserver {
             event.rerouteTo("/");
         }
     }
-
 }

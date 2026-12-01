@@ -2,6 +2,17 @@ package com.thelegendofjavelda.persistence;
 
 import org.springframework.stereotype.Service;
 
+import com.Arsenal.Equipavel;
+import com.Arsenal.InventarioPersonagem;
+import com.Arsenal.Armaduras.Armadura;
+import com.Arsenal.Armaduras.ColecaoArmadura;
+import com.Arsenal.Armas.Arma;
+import com.Arsenal.Armas.Cajado;
+import com.Arsenal.Armas.ColecaoArma;
+import com.Arsenal.Itens.Utilitario;
+import com.Arsenal.Itens.Pocoes.ColecaoPocao;
+import com.Arsenal.Itens.Pocoes.Ataque.PocaoAtaque;
+import com.Arsenal.Itens.Pocoes.Cura.PocaoCura;
 import com.Batalha.Dificuldade;
 import com.Personagens.Herois.Arqueiro;
 import com.Personagens.Herois.Classe;
@@ -75,7 +86,7 @@ public class CsvSaveService {
 
     }
 
-    public Optional<CampanhaSalva> carregarCampanha() { // codigo gerado por VSCODE, verificar se está correto
+    public Optional<CampanhaSalva> carregarCampanha() {
         if (!existeCampanha()) {
             return Optional.empty();
         }
@@ -204,6 +215,7 @@ public class CsvSaveService {
         }
 
         Files.write(GUILDA_CSV, linhas, StandardCharsets.UTF_8);
+        salvarEquipamentosHerois(herois);
     }
 
     public List<Heroi> carregarGuilda() throws IOException {
@@ -245,7 +257,189 @@ public class CsvSaveService {
             herois.add(heroi);
         }
 
+        carregarEquipamentosHerois(herois);
         return herois;
+    }
+
+    // ---- Inventário do jogador (inventario.csv) e equipamentos dos heróis
+    // (inventarioHeroi.csv). Os dois usam o mesmo formato de linha:
+    // tipo,nome,ataque,defesa,cura,quantidade,durabilidade,heroi_id
+    // tipo = ARMA | ARMADURA | POCAO. O item é recriado pelo nome a partir das
+    // coleções;
+    // "quantidade" guarda os usos restantes das poções. ----
+
+    public synchronized void salvarInventarioJogador(List<Equipavel> itens) throws IOException {
+        List<String> linhas = new ArrayList<>();
+        linhas.add(INVENTARIO_HEADER);
+        for (Equipavel item : itens) {
+            linhas.add(linhaInventario(item, 0));
+        }
+        Files.write(INVENTARIO_CSV, linhas, StandardCharsets.UTF_8);
+    }
+
+    public synchronized List<Equipavel> carregarInventarioJogador() throws IOException {
+        List<Equipavel> itens = new ArrayList<>();
+        if (!Files.exists(INVENTARIO_CSV)) {
+            return itens;
+        }
+        for (String[] campos : lerLinhasInventario(INVENTARIO_CSV)) {
+            Equipavel item = criarItem(campos);
+            if (item != null) {
+                itens.add(item);
+            }
+        }
+        return itens;
+    }
+
+    // Verdadeiro se não há nenhum item nem no inventário do jogador nem nos heróis
+    // (campanha nova)
+    public synchronized boolean inventariosVazios() throws IOException {
+        return lerLinhasInventario(INVENTARIO_CSV).isEmpty() && lerLinhasInventario(INVENTARIO_HEROI_CSV).isEmpty();
+    }
+
+    private void salvarEquipamentosHerois(List<Heroi> herois) throws IOException {
+        List<String> linhas = new ArrayList<>();
+        linhas.add(INVENTARIO_HEADER);
+        for (Heroi heroi : herois) {
+            InventarioPersonagem inv = heroi.getInventarioPersonagem();
+            if (inv == null) {
+                continue;
+            }
+            for (Equipavel item : new Equipavel[] { inv.getArma(), inv.getArmadura(), inv.getUtilitario() }) {
+                if (item != null) {
+                    linhas.add(linhaInventario(item, heroi.getId()));
+                }
+            }
+        }
+        Files.write(INVENTARIO_HEROI_CSV, linhas, StandardCharsets.UTF_8);
+    }
+
+    private void carregarEquipamentosHerois(List<Heroi> herois) throws IOException {
+        if (!Files.exists(INVENTARIO_HEROI_CSV)) {
+            return;
+        }
+        for (String[] campos : lerLinhasInventario(INVENTARIO_HEROI_CSV)) {
+            int heroiId;
+            try {
+                heroiId = Integer.parseInt(campos[7].trim());
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            Equipavel item = criarItem(campos);
+            if (item == null) {
+                continue;
+            }
+            for (Heroi heroi : herois) {
+                if (heroi.getId() == heroiId) {
+                    if (item instanceof Arma a) {
+                        heroi.getInventarioPersonagem().equiparArma(a);
+                    } else if (item instanceof Armadura d) {
+                        heroi.getInventarioPersonagem().equiparArmadura(d);
+                    } else if (item instanceof Utilitario u) {
+                        heroi.getInventarioPersonagem().equiparUtilitario(u);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    // Lê as linhas de dados (sem cabeçalho) já separadas em 8 campos
+    private List<String[]> lerLinhasInventario(Path arquivo) throws IOException {
+        List<String[]> resultado = new ArrayList<>();
+        if (!Files.exists(arquivo)) {
+            return resultado;
+        }
+        List<String> linhas = Files.readAllLines(arquivo, StandardCharsets.UTF_8);
+        validarPrimeiraLinha(arquivo, linhas, INVENTARIO_HEADER);
+        for (int i = 1; i < linhas.size(); i++) {
+            if (linhas.get(i).isBlank()) {
+                continue;
+            }
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length != 8) {
+                throw new IOException("Formato inválido na linha " + (i + 1) + " do arquivo: " + arquivo);
+            }
+            resultado.add(campos);
+        }
+        return resultado;
+    }
+
+    private String linhaInventario(Equipavel item, int heroiId) {
+        String tipo;
+        double ataque = 0;
+        double defesa = 0;
+        double cura = 0;
+        double durabilidade = 0;
+        int quantidade = 1;
+
+        if (item instanceof Cajado c) {
+            tipo = "ARMA";
+            ataque = c.getAtaque();
+            cura = c.getCura();
+            durabilidade = c.getDurabilidade();
+        } else if (item instanceof Arma a) {
+            tipo = "ARMA";
+            ataque = a.getAtaque();
+            durabilidade = a.getDurabilidade();
+        } else if (item instanceof Armadura d) {
+            tipo = "ARMADURA";
+            defesa = d.getDefesa();
+            durabilidade = d.getDurabilidade();
+        } else if (item instanceof PocaoCura p) {
+            tipo = "POCAO";
+            cura = p.getCura();
+            quantidade = p.getUso();
+        } else if (item instanceof PocaoAtaque p) {
+            tipo = "POCAO";
+            ataque = p.getAtaque();
+            quantidade = p.getUso();
+        } else {
+            throw new IllegalArgumentException("Tipo de item não suportado: " + item.getNome());
+        }
+
+        validarCampoCsv(item.getNome());
+        return String.join(",", tipo, item.getNome(), Double.toString(ataque), Double.toString(defesa),
+                Double.toString(cura), Integer.toString(quantidade), Double.toString(durabilidade),
+                Integer.toString(heroiId));
+    }
+
+    // Recria o item a partir de uma linha; null se o nome não existir mais nas
+    // coleções
+    private Equipavel criarItem(String[] campos) {
+        String tipo = campos[0];
+        String nome = campos[1];
+        switch (tipo) {
+            case "ARMA":
+                for (Arma a : new ColecaoArma().getColecaoArma()) {
+                    if (a.getNome().equals(nome)) {
+                        return a;
+                    }
+                }
+                break;
+            case "ARMADURA":
+                for (Armadura d : new ColecaoArmadura().getColecaoArmadura()) {
+                    if (d.getNome().equals(nome)) {
+                        return d;
+                    }
+                }
+                break;
+            case "POCAO":
+                Utilitario u = new ColecaoPocao().criarPorNome(nome);
+                if (u != null) {
+                    try {
+                        u.setUso(Integer.parseInt(campos[5].trim()));
+                    } catch (NumberFormatException e) {
+                        // mantém os usos padrão da poção
+                    }
+                    return u;
+                }
+                break;
+            default:
+                break;
+        }
+        LOGGER.warning("Item ignorado no inventário (não encontrado): " + tipo + " " + nome);
+        return null;
     }
 
     public List<Heroi> carregarHerois(Path arquivoCSV) throws IOException {
@@ -315,9 +509,77 @@ public class CsvSaveService {
         throw new IllegalStateException("campanha_concluida inválido na linha " + (linha + 1) + " de " + BATALHA_CSV);
     }
 
+    // Ouro do jogador: primeira coluna da linha CAMPANHA do batalha.csv
+    public synchronized int getOuro() {
+        try {
+            List<String> linhas = Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8);
+            for (int i = 1; i < linhas.size(); i++) {
+                String[] campos = linhas.get(i).split(",", -1);
+                if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                    return Integer.parseInt(campos[0].trim());
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            LOGGER.warning("Não foi possível ler o ouro: " + e.getMessage());
+        }
+        return 0;
+    }
+
+    // Soma ouro ao saldo do jogador e grava no batalha.csv
+    public synchronized void adicionarOuro(int quantidade) throws IOException {
+        if (quantidade <= 0) {
+            return;
+        }
+        List<String> linhas = new ArrayList<>(Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8));
+        for (int i = 1; i < linhas.size(); i++) {
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                int atual;
+                try {
+                    atual = Integer.parseInt(campos[0].trim());
+                } catch (NumberFormatException e) {
+                    atual = 0;
+                }
+                campos[0] = Integer.toString(atual + quantidade);
+                linhas.set(i, String.join(",", campos));
+                Files.write(BATALHA_CSV, linhas, StandardCharsets.UTF_8);
+                return;
+            }
+        }
+        throw new IOException("Linha CAMPANHA não encontrada em " + BATALHA_CSV);
+    }
+
+    // Desconta ouro do saldo do jogador; retorna false se o saldo for insuficiente
+    public synchronized boolean gastarOuro(int quantidade) throws IOException {
+        if (quantidade <= 0) {
+            return true;
+        }
+        List<String> linhas = new ArrayList<>(Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8));
+        for (int i = 1; i < linhas.size(); i++) {
+            String[] campos = linhas.get(i).split(",", -1);
+            if (campos.length == 8 && campos[1].equals("CAMPANHA")) {
+                int atual;
+                try {
+                    atual = Integer.parseInt(campos[0].trim());
+                } catch (NumberFormatException e) {
+                    atual = 0;
+                }
+                if (atual < quantidade) {
+                    return false;
+                }
+                campos[0] = Integer.toString(atual - quantidade);
+                linhas.set(i, String.join(",", campos));
+                Files.write(BATALHA_CSV, linhas, StandardCharsets.UTF_8);
+                return true;
+            }
+        }
+        throw new IOException("Linha CAMPANHA não encontrada em " + BATALHA_CSV);
+    }
+
     public List<Heroi> getEquipe() {
         try {
-            return carregarHerois(HEROIS_CSV);
+            // return carregarHerois(HEROIS_CSV);
+            return carregarGuilda();
         } catch (IOException e) {
             LogService.logErro("Erro ao carregar membros da equipe: " + e.getMessage());
             Notification.show("Erro ao carregar membros da equipe: " + e.getMessage());

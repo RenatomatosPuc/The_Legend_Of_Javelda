@@ -46,8 +46,10 @@ public class Arqueiro extends Heroi {
         try {
 
             consumirEsforco();
+            double dano = getAtaque() + 20;
 
-            System.out.println(nome + " utilizou sua habilidade especial!");
+            System.out.println(nome + " atirou uma flecha de fogo!");
+            target.receberDano(dano);
 
             return 0;
 

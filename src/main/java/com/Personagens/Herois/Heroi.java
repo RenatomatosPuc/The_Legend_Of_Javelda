@@ -7,6 +7,11 @@ import com.Personagens.Combatente;
 import org.hibernate.cache.spi.support.AbstractReadWriteAccess.Item;
 
 import com.Arsenal.InventarioPersonagem;
+import com.Arsenal.Armas.Arma;
+import com.Arsenal.Armas.Arco;
+import com.Arsenal.Armas.Cajado;
+import com.Arsenal.Armas.Espada;
+import com.Arsenal.Armas.Varinha;
 import com.Arsenal.Itens.Utilitario;
 import com.Exceptions.UltimateOnRechargeException;
 
@@ -65,6 +70,16 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
         return this.inventarioPersonagem.getUtilitario();
     }
 
+    // Cada classe só usa o tipo de arma dela (Espada, Arco, Varinha ou Cajado)
+    public boolean podeUsar(Arma arma) {
+        return switch (this.classe) {
+            case GUERREIRO -> arma instanceof Espada;
+            case ARQUEIRO -> arma instanceof Arco;
+            case MAGO -> arma instanceof Varinha;
+            case CLERIGO -> arma instanceof Cajado;
+        };
+    }
+
     // OURO
 
     public double getOuro() {
@@ -108,12 +123,11 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
         return this.experiencia;
     }
 
-public void recuperarVida() {
-    if (estaVivo()) {
-        setVidaAtual(getVidaMaxima());
+    public void recuperarVida() {
+        if (estaVivo()) {
+            setVidaAtual(getVidaMaxima());
+        }
     }
-}
-
 
     public void subirNivel() {
 

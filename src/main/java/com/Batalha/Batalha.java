@@ -8,6 +8,7 @@ import com.vaadin.flow.component.notification.Notification;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 public class Batalha {
 
@@ -17,6 +18,8 @@ public class Batalha {
     private final List<Criatura> criaturas;
     private final List<String> log = new ArrayList<>();
     private int indexHeroiAtual = 0;
+    // ALTERAÇÃO: usado para sortear qual herói cada criatura ataca.
+    private final Random random = new Random();
 
     private double xpTotal;
     private boolean xpDistribuido = false;
@@ -72,38 +75,50 @@ public class Batalha {
 
     // Roda a batalha inteira (útil no console)
     public void iniciarBatalha() {
-        if (terminou()) {
-            registrar("Não há combate possível.");
-            return;
-        }
         registrar("A BATALHA COMEÇOU!");
         while (!terminou()) {
             executarRodada();
+        }
+        if (terminou()) {
+            finalizar();
+            return;
         }
     }
 
     // Executa a ação escolhida para o herói atual e avança o fluxo dos turnos.
     public void executarAcaoHeroiAtual(Acao acao, Personagem alvo) {
         Heroi heroiAtual = getHeroiAtual();
+
+        // LOGS DE DEPURO (Olhe o terminal da sua IDE ao clicar em confirmar)
+        System.out.println("DEBUG Batalha -> Ação recebida: " + acao);
+        System.out.println("DEBUG Batalha -> Herói atual: " + (heroiAtual != null ? heroiAtual.getNome() : "NULO"));
+        System.out.println("DEBUG Batalha -> Alvo selecionado: " + (alvo != null ? alvo.getNome() : "NULO"));
+
         if (heroiAtual == null || alvo == null) {
+            System.out.println("DEBUG Batalha -> Ação cancelada: Herói ou Alvo é nulo!");
             return;
         }
 
         switch (acao) {
             case ATACAR -> {
-                heroiAtual.atacar(alvo);
+                double dano = heroiAtual.atacar(alvo);
+                registrar(heroiAtual.getNome() + " atacou " + alvo.getNome() + " causando " + dano + " de dano.");
             }
-
             case HABILIDADE -> {
                 heroiAtual.usarHabilidadeEspecial(alvo);
+                registrar(heroiAtual.getNome() + " usou sua habilidade especial em " + alvo.getNome() + "!");
             }
-
             case ITEM -> {
-                registrar(heroiAtual.getNome() + " usou o item " + heroiAtual.getItemSelecionado().getNome() + " em "
-                        + alvo.getNome() + ".");
-                heroiAtual.usarItemSelecionado(alvo);
+                if (heroiAtual.getItemSelecionado() != null) {
+                    registrar(heroiAtual.getNome() + " usou o item " + heroiAtual.getItemSelecionado().getNome()
+                            + " em " + alvo.getNome() + ".");
+                    heroiAtual.usarItemSelecionado(alvo);
+                } else {
+                    registrar(heroiAtual.getNome() + " tentou usar um item, mas nenhum está selecionado.");
+                }
             }
         }
+
         processarCriaturasDerrotadas();
 
         indexHeroiAtual++;
@@ -138,10 +153,10 @@ public class Batalha {
         List<Personagem> alvos = new ArrayList<>();
         switch (acao) {
             case ATACAR -> {
-                criaturas.stream()
-                        .filter(Criatura::estaVivo)
-                        .forEach(alvos::add);
-
+                alvos.addAll(
+                        criaturas.stream()
+                                .filter(Criatura::estaVivo)
+                                .toList());
             }
             case HABILIDADE -> {
                 if (heroi.getClasse() == com.Personagens.Herois.Classe.CLERIGO) {
@@ -169,7 +184,6 @@ public class Batalha {
         return alvos;
     }
 
-    // Uma rodada: o Vaadin pode chamar isso a cada clique
     public void executarRodada() {
         if (terminou()) {
             finalizar();
@@ -219,7 +233,8 @@ public class Batalha {
             if (party.isEmpty())
                 break;
 
-            Heroi alvo = party.get(0);
+            // o alvo é sorteado entre os heróis vivos
+            Heroi alvo = party.get(random.nextInt(party.size()));
             double dano = criatura.atacar(alvo);
             registrar(criatura.getNome() + " atacou " + alvo.getNome()
                     + " causando " + dano + " de dano.");

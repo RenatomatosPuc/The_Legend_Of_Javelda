@@ -154,8 +154,11 @@ public abstract class Personagem implements Combatente {
             return this.vidaAtual;
         }
 
-        // Aplica a defesa do alvo e garante ao menos 1 ponto de dano recebido.
-        double danoFinal = Math.max(1, danoRecebido - this.defesa);
+        // ALTERAÇÃO: a defesa reduz uma porcentagem do dano (em vez de subtrair um
+        // valor
+        // fixo, que deixava o dano em 1). Continua garantindo ao menos 1 ponto de dano.
+        double reducao = this.defesa / (this.defesa + 50);
+        double danoFinal = Math.max(1, danoRecebido * (1 - reducao));
         // O setter limita a vida ao intervalo válido e atualiza o estado de vida.
         setVidaAtual(getVidaAtual() - danoFinal);
         if (getVidaAtual() <= 0) {
