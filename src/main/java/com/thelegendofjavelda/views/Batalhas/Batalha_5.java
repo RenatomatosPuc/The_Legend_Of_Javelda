@@ -6,7 +6,7 @@ import java.util.List;
 import com.Batalha.Acao;
 import com.Batalha.Batalha;
 import com.Missao.Missao;
-import com.Missao.MissaoFloresta;
+import com.Missao.MissaoFloresta5;
 import com.Personagens.Personagem;
 import com.Personagens.Criaturas.Criatura;
 import com.Personagens.Herois.Heroi;
@@ -73,7 +73,7 @@ public class Batalha_5 extends BatalhaLayout {
 
     public Batalha_5(CsvSaveService service) {
         this.service = service;
-        Missao missao_1 = new MissaoFloresta(service.getDificuldade(), 100);
+        Missao missao_1 = new MissaoFloresta5(service.getDificuldade(), 100);
 
         criaturas = missao_1.getCriaturas();
         equipeHerois = service.getEquipe();

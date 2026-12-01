@@ -1,7 +1,7 @@
-
 package com.Personagens.Herois;
 
 import com.Personagens.Combatente;
+import com.Personagens.Personagem;
 import com.Exceptions.UltimateOnRechargeException;
 
 public class Clerigo extends Heroi {
@@ -36,7 +36,7 @@ public class Clerigo extends Heroi {
         return this.nome;
     }
 
-    // Habilidade especial provisória
+    // Habilidade especial: cura o aliado escolhido
     @Override
     public double usarHabilidadeEspecial(Combatente target) {
 
@@ -45,14 +45,27 @@ public class Clerigo extends Heroi {
             return 0;
         }
 
+        if (!(target instanceof Personagem aliado)) {
+            System.out.println("Esse alvo não pode ser curado!");
+            return 0;
+        }
+
         try {
 
             consumirEsforco();
 
-            System.out.println(nome + " utilizou sua habilidade especial!");
-            // target.setVidaAtual(target.getVidaAtual() + 20);
+            // A cura cresce com o nível do clérigo
+            double cura = 30 + (getNivel() - 1) * 5;
 
-            return 0;
+            double vidaAntes = aliado.getVidaAtual();
+            // setVidaAtual já limita a cura à vida máxima
+            aliado.setVidaAtual(vidaAntes + cura);
+            double curado = aliado.getVidaAtual() - vidaAntes;
+
+            System.out.println(nome + " curou " + aliado.getNome() + " em " + curado + " de vida!");
+            System.out.println(aliado.getNome() + " agora tem " + aliado.getVidaAtual() + " de vida.");
+
+            return curado;
 
         } catch (UltimateOnRechargeException e) {
 
