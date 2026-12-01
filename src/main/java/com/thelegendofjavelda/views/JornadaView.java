@@ -92,7 +92,7 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha1.addThemeVariants(CardVariant.ELEVATED);
                 Batalha1.setMedia(imagem1);
                 Batalha1.setTitle("Batalha 1");
-                Batalha1.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha1.add(new H1("Floresta"));
 
                 Card Batalha2 = new Card();
                 DownloadHandler imageHandler2 = DownloadHandler.forClassResource(getClass(),
@@ -101,7 +101,7 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha2.addThemeVariants(CardVariant.ELEVATED);
                 Batalha2.setMedia(imagem2);
                 Batalha2.setTitle("Batalha 2");
-                Batalha2.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha2.add(new H1("Castelo"));
 
                 Button batalha1btn = new Button("Iniciar Batalha 1");
                 Button batalha2btn = new Button("Iniciar Batalha 2");
@@ -120,7 +120,7 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha3.addThemeVariants(CardVariant.ELEVATED);
                 Batalha3.setMedia(imagem3);
                 Batalha3.setTitle("Batalha 3");
-                Batalha3.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha3.add(new H1("Sala de magias"));
 
                 Card Batalha4 = new Card();
                 DownloadHandler imageHandler4 = DownloadHandler.forClassResource(getClass(),
@@ -129,7 +129,7 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha4.addThemeVariants(CardVariant.ELEVATED);
                 Batalha4.setMedia(imagem4);
                 Batalha4.setTitle("Batalha 4");
-                Batalha4.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha4.add(new H1("Sela do Dragão"));
 
                 Button batalha3btn = new Button("Iniciar Batalha 3");
                 Button batalha4btn = new Button("Iniciar Batalha 4");
@@ -150,42 +150,25 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha5.addThemeVariants(CardVariant.ELEVATED);
                 Batalha5.setMedia(imagem5);
                 Batalha5.setTitle("Batalha 5");
-                Batalha5.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha5.add(new H1("Trono do Lich Null"));
 
                 Button batalha5btn = new Button("Iniciar Batalha 5");
                 Batalha5.addToFooter(batalha5btn);
                 batalha5btn.addClickListener(event -> iniciarBatalha(5));
+
+            case 3:
                 Card Batalha6 = new Card();
                 DownloadHandler imageHandler6 = DownloadHandler.forClassResource(getClass(),
-                        "/images/batalhas/cena_6.png", "cena_6.png");
-                Image imagem6 = new Image(imageHandler6, "cena_6.png");
+                        "/images/batalhas/cena_5.png", "cena_5.png");
+                Image imagem6 = new Image(imageHandler6, "cena_5.png");
                 Batalha6.addThemeVariants(CardVariant.ELEVATED);
                 Batalha6.setMedia(imagem6);
                 Batalha6.setTitle("Batalha 6");
-                Batalha6.add(new H1("Card exemplo para escolha de batalhas"));
+                Batalha6.add(new H1("Indisponivel"));
 
-                Button batalha6btn = new Button("Iniciar Batalha 6");
+                Button batalha6btn = new Button("indisponivel");
                 Batalha6.addToFooter(batalha6btn);
-                batalha6btn.addClickListener(event -> iniciarBatalha(6));
 
-                mapaLayout.add(Batalha5, Batalha6);
-                return mapaLayout;
-            case 3:
-                Card Batalha7 = new Card();
-                DownloadHandler imageHandler7 = DownloadHandler.forClassResource(getClass(),
-                        "/images/batalhas/cena_7.png", "cena_7.png");
-                Image imagem7 = new Image(imageHandler7, "cena_7.png");
-                Batalha7.addThemeVariants(CardVariant.ELEVATED);
-                Batalha7.setMedia(imagem7);
-                Batalha7.setTitle("Batalha 7");
-                Batalha7.add(new H1("Card exemplo para escolha de batalhas"));
-
-                Button batalha7btn = new Button("Iniciar Batalha 7");
-                Batalha7.addToFooter(batalha7btn);
-                batalha7btn.addClickListener(event -> iniciarBatalha(7));
-
-                mapaLayout.add(Batalha7);
-                return mapaLayout;
             default:
                 Notification.show("Não há mais mapas para exibir. " + mapaExibido);
                 return atualizarMapa(mapaExibido);

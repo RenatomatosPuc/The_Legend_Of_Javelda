@@ -35,11 +35,11 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
         this.service = service;
         this.inventarioService = inventarioService;
         this.guildaService = guildaService;
-        add(new H1("Inventário Geral e Equipamentos"));
+        add(new H1("Inventário Geral"));
 
         // --- Grid da Esquerda: Inventário Geral (Itens disponíveis) ---
         gridGeral = new Grid<>(Equipavel.class, false);
-        gridGeral.addColumn(Equipavel::getNome).setHeader("Inventário Compartilhado");
+        gridGeral.addColumn(Equipavel::getNome).setHeader("Inventário");
         gridGeral.setSelectionMode(Grid.SelectionMode.SINGLE);
         gridGeral.addThemeVariants(GridVariant.LUMO_COLUMN_BORDERS);
 
@@ -59,7 +59,7 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
                 .setText("Membros da Guilda (selecione um herói)");
 
         // --- Botões de equipar / desequipar ---
-        Button equipar = new Button("Equipar item selecionado no herói selecionado", e -> equiparSelecionado());
+        Button equipar = new Button("Equipar", e -> equiparSelecionado());
         equipar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Button tirarArma = new Button("Desequipar arma", e -> desequipar(0));
         Button tirarArmadura = new Button("Desequipar armadura", e -> desequipar(1));

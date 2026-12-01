@@ -1,22 +1,22 @@
 
 package com.Personagens.Criaturas;
+
 import com.Personagens.Combatente;
 import com.Exceptions.UltimateOnRechargeException;
 
 public class Dragao extends Criatura {
 
- 
     public Dragao(int nivel) {
 
         super(
-               "Dragao",
-                400 + (nivel - 1) * 50,
-                40 + (nivel - 1) * 5,
-                35 + (nivel - 1) * 6,
+                "Dragao",
+                800 + (nivel - 1) * 60,
+                55 + (nivel - 1) * 4,
+                25 + (nivel - 1) * 2,
                 "S",
                 9,
                 nivel,
-                300 + (nivel - 1) * 50,
+                800 + (nivel - 1) * 60,
                 true);
 
         setEsforco(8);

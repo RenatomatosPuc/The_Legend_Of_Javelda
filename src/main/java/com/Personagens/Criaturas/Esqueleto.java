@@ -1,22 +1,22 @@
 
 package com.Personagens.Criaturas;
+
 import com.Personagens.Combatente;
 import com.Exceptions.UltimateOnRechargeException;
 
 public class Esqueleto extends Criatura {
 
-  
     public Esqueleto(int nivel) {
 
         super(
                 "Esqueleto",
-                80 + (nivel - 1) * 10,
-                10 + (nivel - 1) * 2,
-                15 + (nivel - 1) * 3,
+                110 + (nivel - 1) * 12,
+                27 + (nivel - 1) * 2,
+                12 + (nivel - 1) * 1,
                 "C",
                 8,
                 nivel,
-                80 + (nivel - 1) * 10,
+                110 + (nivel - 1) * 12,
                 true);
 
         setEsforco(6);
