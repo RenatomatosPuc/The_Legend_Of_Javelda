@@ -150,25 +150,25 @@ public class JornadaView extends Div implements BeforeEnterObserver {
                 Batalha5.addThemeVariants(CardVariant.ELEVATED);
                 Batalha5.setMedia(imagem5);
                 Batalha5.setTitle("Batalha 5");
-                Batalha5.add(new H1("Trono do Lich Null"));
+                Batalha5.add(new H1("Trono do lich null"));
 
                 Button batalha5btn = new Button("Iniciar Batalha 5");
                 Batalha5.addToFooter(batalha5btn);
                 batalha5btn.addClickListener(event -> iniciarBatalha(5));
-
-            case 3:
                 Card Batalha6 = new Card();
                 DownloadHandler imageHandler6 = DownloadHandler.forClassResource(getClass(),
-                        "/images/batalhas/cena_5.png", "cena_5.png");
-                Image imagem6 = new Image(imageHandler6, "cena_5.png");
+                        "/images/batalhas/cena_6.png", "cena_6.png");
+                Image imagem6 = new Image(imageHandler6, "cena_6.png");
                 Batalha6.addThemeVariants(CardVariant.ELEVATED);
                 Batalha6.setMedia(imagem6);
-                Batalha6.setTitle("Batalha 6");
-                Batalha6.add(new H1("Indisponivel"));
+                Batalha6.setTitle("Compre a dlc para mais");
+                Batalha6.add(new H1("Compre a dlc para mais"));
 
-                Button batalha6btn = new Button("indisponivel");
+                Button batalha6btn = new Button("Compre a dlc para mais");
                 Batalha6.addToFooter(batalha6btn);
 
+                mapaLayout.add(Batalha5, Batalha6);
+                return mapaLayout;
             default:
                 Notification.show("Não há mais mapas para exibir. " + mapaExibido);
                 return atualizarMapa(mapaExibido);
