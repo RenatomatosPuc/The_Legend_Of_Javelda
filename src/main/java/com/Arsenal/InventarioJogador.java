@@ -1,7 +1,6 @@
 package com.Arsenal;
 
 import java.util.ArrayList;
-import java.util.List;
 import com.Arsenal.Armas.ColecaoArma;
 import com.Arsenal.Armaduras.ColecaoArmadura;
 
@@ -23,7 +22,7 @@ public class InventarioJogador {
     }
 
     // Retorna a lista para o Vaadin exibir no Grid
-    public List<Equipavel> getInventarioGeral() {
+    public ArrayList<Equipavel> getInventarioGeral() {
         return inventarioGeral;
     }
 

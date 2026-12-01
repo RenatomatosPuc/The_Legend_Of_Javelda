@@ -61,9 +61,4 @@ public class Guerreiro extends Heroi {
         }
     }
 
-    @Override
-    public double ataqueEspecial(Combatente target) {
-        return usarHabilidadeEspecial(target);
-    }
-
 }

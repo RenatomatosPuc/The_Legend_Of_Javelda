@@ -68,9 +68,4 @@ public class Mago extends Heroi {
         }
     }
 
-    @Override
-    public double ataqueEspecial(Combatente target) {
-        return usarHabilidadeEspecial(target);
-    }
-
 }
