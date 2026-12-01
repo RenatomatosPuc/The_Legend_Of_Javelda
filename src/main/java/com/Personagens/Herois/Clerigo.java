@@ -79,5 +79,4 @@ public class Clerigo extends Heroi {
     public double ataqueEspecial(Combatente target) {
         return usarHabilidadeEspecial(target);
     }
-
 }

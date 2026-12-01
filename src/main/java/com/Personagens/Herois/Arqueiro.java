@@ -66,5 +66,4 @@ public class Arqueiro extends Heroi {
     public double ataqueEspecial(Combatente target) {
         return usarHabilidadeEspecial(target);
     }
-
 }

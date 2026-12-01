@@ -20,6 +20,7 @@ import com.Personagens.Herois.Clerigo;
 import com.Personagens.Herois.Guerreiro;
 import com.Personagens.Herois.Heroi;
 import com.Personagens.Herois.Mago;
+import com.github.javaparser.utils.Log;
 import com.vaadin.flow.component.notification.Notification;
 
 import java.io.IOException;
@@ -31,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.logging.Logger;
+import com.thelegendofjavelda.persistence.LogService;
 
 @Service
 public class CsvSaveService {
@@ -47,7 +48,6 @@ public class CsvSaveService {
     private static final String INVENTARIO_HEADER = "tipo,nome,ataque,defesa,cura,quantidade,durabilidade,heroi_id";
     private static final String BATALHA_HEADER = "ouro,tipo,dificuldade,mapa_atual,batalha_atual,campanha_concluida,id_batalha,resultado";
     private static final Set<String> DIFICULDADES = Set.of("FACIL", "MEDIO", "DIFICIL");
-    private static final Logger LOGGER = Logger.getLogger(CsvSaveService.class.getName());
     private Notification n = new Notification();
 
     public boolean existeCampanha() {
@@ -56,8 +56,10 @@ public class CsvSaveService {
     }
 
     public CampanhaSalva iniciarNovaCampanha(String dificuldade) {
+        LogService.logOK("Iniciando nova campanha com dificuldade: " + dificuldade);
         n.show("Iniciando nova campanha com dificuldade: " + dificuldade);
         if (dificuldade == null || !DIFICULDADES.contains(dificuldade)) {
+            LogService.logErro("Escolha uma dificuldade valida: facil, normal ou dificil");
             throw new IllegalArgumentException("Escolha uma dificuldade valida: facil, normal ou dificil");
         }
 
@@ -73,11 +75,13 @@ public class CsvSaveService {
             Files.writeString(INVENTARIO_CSV, INVENTARIO_HEADER + System.lineSeparator());
             Files.writeString(INVENTARIO_HEROI_CSV, INVENTARIO_HEADER + System.lineSeparator());
             Files.writeString(BATALHA_CSV, estadoInicial);
-            n.show("Arquivos criados com sucesso em " + DATA);
+            LogService.logOK("Arquivos criados com sucesso em " + DATA);
             return new CampanhaSalva(dificuldade, 1, 1, false);
         } catch (IOException erro) {
+            LogService.logErro("Não foi possivel criar os arquivos da campanha em " + DATA + ": " + erro.getMessage());
             throw new UncheckedIOException(
                     "Não foi possivel criar os arquivos da campanha em " + DATA, erro);
+
         }
 
     }
@@ -159,6 +163,32 @@ public class CsvSaveService {
         if (campo == null || campo.contains(",") || campo.contains("\n") || campo.contains("\r")) {
             throw new IllegalArgumentException("Campo inválido para CSV: " + campo);
         }
+    }
+
+    public void salvarEquipe(List<Heroi> herois) throws IOException {
+        if (herois == null) {
+            throw new IllegalArgumentException("Lista de heróis não pode ser nula.");
+        }
+
+        List<String> linhas = new ArrayList<>();
+        linhas.add(HEROIS_HEADER);
+
+        for (Heroi heroi : herois) {
+            validarCampoCsv(heroi.getNome());
+
+            linhas.add(String.join(",",
+                    Integer.toString(heroi.getId()),
+                    heroi.getNome(),
+                    heroi.getClasse().name(),
+                    Integer.toString(heroi.getNivel()),
+                    Double.toString(heroi.getVidaMaxima()),
+                    Double.toString(heroi.getVidaAtual()),
+                    Double.toString(heroi.getAtaque()),
+                    Double.toString(heroi.getDefesa()),
+                    Double.toString(heroi.getExperiencia())));
+        }
+
+        Files.write(HEROIS_CSV, linhas, StandardCharsets.UTF_8);
     }
 
     public void salvarGuilda(List<Heroi> herois) throws IOException {
@@ -428,7 +458,9 @@ public class CsvSaveService {
             }
             String[] campos = linha.split(",", -1);
             if (campos.length != 9) {
+                LogService.logErro("Formato inválido na linha " + (i + 1) + " do arquivo: " + arquivoCSV);
                 throw new IOException("Formato inválido na linha " + (i + 1) + " do arquivo: " + arquivoCSV);
+                
             }
             try {
                 int id = Integer.parseInt(campos[0]);
@@ -446,6 +478,7 @@ public class CsvSaveService {
                     case "MAGO" -> new Mago(nivel);
                     case "GUERREIRO" -> new Guerreiro(nivel);
                     default ->
+                        
                         throw new IllegalStateException("Classe inválida na linha " + (i + 1) + " de " + arquivoCSV);
                 };
                 heroi.setNome(nome);
@@ -458,7 +491,7 @@ public class CsvSaveService {
                 heroi.setId(id);
                 membros.add(heroi);
             } catch (NumberFormatException e) {
-                LOGGER.warning("Linha " + (i + 1) + " ignorada em "
+                LogService.logErro("Linha " + (i + 1) + " ignorada em "
                         + arquivoCSV + ": " + e.getMessage());
             }
         }
@@ -472,6 +505,7 @@ public class CsvSaveService {
         if (valor.equalsIgnoreCase("false")) {
             return false;
         }
+        LogService.logErro("campanha_concluida inválido na linha " + (linha + 1) + " de " + BATALHA_CSV);
         throw new IllegalStateException("campanha_concluida inválido na linha " + (linha + 1) + " de " + BATALHA_CSV);
     }
 
@@ -547,6 +581,7 @@ public class CsvSaveService {
             // return carregarHerois(HEROIS_CSV);
             return carregarGuilda();
         } catch (IOException e) {
+            LogService.logErro("Erro ao carregar membros da equipe: " + e.getMessage());
             Notification.show("Erro ao carregar membros da equipe: " + e.getMessage());
             return List.of();
         }

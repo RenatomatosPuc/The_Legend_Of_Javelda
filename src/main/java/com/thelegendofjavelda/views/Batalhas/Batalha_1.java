@@ -10,9 +10,8 @@ import com.Missao.MissaoFloresta;
 import com.Personagens.Personagem;
 import com.Personagens.Criaturas.Criatura;
 import com.Personagens.Herois.Heroi;
-import com.thelegendofjavelda.persistence.CsvSaveService;
-import com.thelegendofjavelda.views.JornadaView;
 
+import com.thelegendofjavelda.views.JornadaView;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
@@ -27,6 +26,9 @@ import com.vaadin.flow.component.progressbar.ProgressBarVariant;
 
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.DownloadHandler;
+
+import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.thelegendofjavelda.persistence.LogService;
 
 @Route(value = "batalha_1", layout = BatalhaLayout.class)
 public class Batalha_1 extends BatalhaLayout {

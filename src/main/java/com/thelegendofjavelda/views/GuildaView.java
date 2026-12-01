@@ -7,6 +7,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
@@ -32,6 +33,7 @@ import com.Personagens.*;
 import com.Personagens.Herois.*;
 import com.thelegendofjavelda.persistence.CsvSaveService;
 import com.thelegendofjavelda.persistence.GuildaService;
+import com.thelegendofjavelda.persistence.LogService;
 
 @Route(value = "guilda", layout = MainLayout.class)
 public class GuildaView extends VerticalLayout {
@@ -101,6 +103,8 @@ public class GuildaView extends VerticalLayout {
             try {
                 guildaService.recrutar(nomeHeroi, classeHeroi);
                 gradeHerois.setItems(guildaService.listarMembros());
+                LogService.logOK("Membro recrutado: " + nomeHeroi + " - " + classeHeroi);
+                LogService.logOK("Guilda atualizada: " + guildaService.listarMembros());
 
                 nome.clear();
                 classe.clear();
@@ -108,8 +112,10 @@ public class GuildaView extends VerticalLayout {
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             } catch (UncheckedIOException e) {
                 Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
+                LogService.logErro("Erro ao recrutar membro: " + e.getMessage());
             } catch (IllegalArgumentException e) {
                 Notification.show("Erro ao recrutar membro: " + e.getMessage());
+                LogService.logErro("Erro ao recrutar membro: " + e.getMessage());
             }
         });
 
@@ -135,12 +141,14 @@ public class GuildaView extends VerticalLayout {
             try {
                 guilda = service.carregarGuilda();
             } catch (IOException e) {
+                LogService.logErro("Erro ao carregar guilda: " + e.getMessage());
                 Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
             }
         });
 
-        Button Listar = new Button("Listar membros");
+        Button Listar = new Button("Salvar Guilda");
         Listar.addClickListener(event -> {
+<<<<<<< HEAD
             try {
                 guildaService.recarregar();
             } catch (UncheckedIOException e) {
@@ -148,15 +156,53 @@ public class GuildaView extends VerticalLayout {
             }
             gradeHerois.setItems(guildaService.listarMembros());
             ouroLabel.setText("Ouro: " + service.getOuro());
+=======
+            if (guildaService.salvarGuilda()) {
+                Notification.show("Guilda salva com sucesso.")
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                LogService.logOK("Guilda salva com sucesso: " + guildaService.listarMembros());
+            } else {
+                Notification.show("Não foi possível salvar a Guilda.");
+                LogService.logErro("Erro ao salvar guilda.");
+            }
+
+>>>>>>> 0a870ac5da5288a82c2e8bc75ce9393426aa5b81
         });
+
+        HorizontalLayout filtroLayout = new HorizontalLayout();
+        RadioButtonGroup<String> filtro = new RadioButtonGroup<>();
+        filtro.setLabel("Filtrar por");
+        filtro.setItems("Classe", "Nível", "vida ascendente", "vida descendente");
+        Button filtrarButton = new Button("Buscar");
+        filtro.addClassName("filtros");
+        filtrarButton.addClickListener(event -> {
+            String criterio = filtro.getValue();
+            List<Heroi> membrosFiltrados = guildaService.listarMembros();
+
+            if (criterio != null) {
+                switch (criterio) {
+                    case "Classe" -> membrosFiltrados.sort((h1, h2) -> h1.getClasse().compareTo(h2.getClasse()));
+                    case "Nível" -> membrosFiltrados.sort((h1, h2) -> Integer.compare(h1.getNivel(), h2.getNivel()));
+                    case "vida ascendente" -> membrosFiltrados
+                            .sort((h1, h2) -> Integer.compare((int) h1.getVidaAtual(), (int) h2.getVidaAtual()));
+                    case "vida descendente" -> membrosFiltrados
+                            .sort((h1, h2) -> Integer.compare((int) h2.getVidaAtual(), (int) h1.getVidaAtual()));
+                }
+            }
+
+            gradeHerois.setItems(membrosFiltrados);
+        });
+        filtroLayout.add(filtro, filtrarButton);
+
         try {
             guilda = service.carregarGuilda();
         } catch (IOException e) {
             Notification.show("Não foi possível carregar a Guilda: " + e.getMessage());
         }
+        gradeHerois.setItems(guilda);
         HorizontalLayout btnLayout = new HorizontalLayout();
         btnLayout.add(adicionar, remover, Listar);
-        add(nome, classe, btnLayout, gridLayout);
+        add(nome, classe, btnLayout, gridLayout, filtroLayout);
     }
 
     // Implementação para adicionar um membro à guilda

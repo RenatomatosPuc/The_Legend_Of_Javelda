@@ -1,6 +1,7 @@
 package com.Arsenal.Itens.Pocoes;
 
 import java.util.ArrayList;
+<<<<<<< HEAD
 import java.util.List;
 
 import com.Arsenal.Itens.Pocoes.Ataque.PocaoAtaqueNivel1;
@@ -36,4 +37,24 @@ public class ColecaoPocao {
         }
         return null;
     }
+=======
+
+import com.Arsenal.Itens.Utilitario;
+import com.Arsenal.Itens.Pocoes.Ataque.PocaoAtaque;
+import com.Arsenal.Itens.Pocoes.Ataque.*;
+import com.Arsenal.Itens.Pocoes.Cura.*;
+
+public class ColecaoPocao {
+    ArrayList<Utilitario> colecaoPocao = new ArrayList<>();
+
+    public ColecaoPocao() {
+        this.colecaoPocao.add(new PocaoAtaqueNivel1());
+        this.colecaoPocao.add(new PocaoAtaqueNivel2());
+        this.colecaoPocao.add(new PocaoAtaqueNivel3());
+        this.colecaoPocao.add(new PocaoCuraNivel1());
+        this.colecaoPocao.add(new PocaoCuraNivel2());
+        this.colecaoPocao.add(new PocaoCuraNivel3());
+    }
+
+>>>>>>> 0a870ac5da5288a82c2e8bc75ce9393426aa5b81
 }
