@@ -14,10 +14,10 @@ public class Clerigo extends Heroi {
 
         this.nome = "Clerigo";
 
-        super.setVidaMaxima(120 + (n - 1) * 10);
+        super.setVidaMaxima(120 + (n - 1) * 12);
         super.setVidaAtual(super.getVidaMaxima());
 
-        super.setAtaque(10 + (n - 1) * 2);
+        super.setAtaque(10 + (n - 1) * 1);
         super.setDefesa(8 + (n - 1) * 1);
         super.setEsforco(8);
     }

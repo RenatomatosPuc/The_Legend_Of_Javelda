@@ -14,11 +14,11 @@ public class Guerreiro extends Heroi {
 
         this.nome = "Guerreiro";
 
-        super.setVidaMaxima(150 + (n - 1) * 10);
+        super.setVidaMaxima(150 + (n - 1) * 15);
         super.setVidaAtual(super.getVidaMaxima());
 
-        super.setAtaque(20 + (n - 1) * 2);
-        super.setDefesa(10 + (n - 1) * 1);
+        super.setAtaque(16 + (n - 1) * 2);
+        super.setDefesa(12 + (n - 1) * 1);
         super.setEsforco(12);
     }
 
@@ -47,7 +47,7 @@ public class Guerreiro extends Heroi {
         try {
 
             consumirEsforco();
-            double dano = getAtaque() + 15;
+            double dano = getAtaque() * 1.5;
 
             System.out.println(nome + " Fez uma investida poderosa!");
             target.receberDano(dano);

@@ -15,8 +15,8 @@ public class Arqueiro extends Heroi {
         super.setVidaMaxima(100 + (n - 1) * 10);
         super.setVidaAtual(super.getVidaMaxima());
 
-        super.setAtaque(15 + (n - 1) * 2);
-        super.setDefesa(5 + (n - 1) * 1);
+        super.setAtaque(18 + (n - 1) * 3);
+        super.setDefesa(6 + (n - 1) * 1);
         super.setEsforco(10);
     }
 
@@ -46,7 +46,7 @@ public class Arqueiro extends Heroi {
         try {
 
             consumirEsforco();
-            double dano = getAtaque() + 20;
+            double dano = getAtaque() * 1.6;
 
             System.out.println(nome + " atirou uma flecha de fogo!");
             target.receberDano(dano);

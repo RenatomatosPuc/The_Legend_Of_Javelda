@@ -14,11 +14,11 @@ public class Mago extends Heroi {
 
         this.nome = "Mago";
 
-        super.setVidaMaxima(80 + (n - 1) * 10);
+        super.setVidaMaxima(80 + (n - 1) * 8);
         super.setVidaAtual(super.getVidaMaxima());
 
-        super.setAtaque(15 + (n - 1) * 2);
-        super.setDefesa(5 + (n - 1) * 1);
+        super.setAtaque(20 + (n - 1) * 3);
+        super.setDefesa(4 + (n - 1) * 1);
         super.setEsforco(12);
     }
 
@@ -49,7 +49,7 @@ public class Mago extends Heroi {
 
             consumirEsforco();
 
-            double dano = getAtaque() + 10;
+            double dano = getAtaque() * 1.8;
 
             System.out.println(nome + " utilizou Bola de Fogo!");
 

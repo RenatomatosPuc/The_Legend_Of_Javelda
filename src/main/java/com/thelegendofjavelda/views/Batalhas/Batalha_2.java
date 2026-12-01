@@ -60,10 +60,10 @@ public class Batalha_2 extends BatalhaLayout {
     Button btnSair = new Button("Fugir");
 
     // XP que cada herói vivo recebe ao vencer a batalha
-    double xpTotal = 20;
+    double xpTotal = 80;
 
     // Ouro que o jogador recebe ao vencer a batalha
-    int ouroGanho = 30;
+    int ouroGanho = 150;
 
     // Indicador visual do herói atual
     private final Span labelHeroiAtual = new Span();

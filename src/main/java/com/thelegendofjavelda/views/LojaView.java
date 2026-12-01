@@ -29,7 +29,6 @@ import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -84,7 +83,7 @@ public class LojaView extends VerticalLayout implements BeforeEnterObserver {
         H1 title = new H1("Loja");
         title.addClassName("loja-title");
 
-        Paragraph saldo = new Paragraph("Seu ouro: " + service.getOuro());
+        Ouro saldo = new Ouro(service.getOuro());
 
         Grid<ItemLoja> grid = new Grid<>(ItemLoja.class, false);
         grid.addColumn(ItemLoja::nome).setHeader("Item").setSortable(true).setAutoWidth(true);

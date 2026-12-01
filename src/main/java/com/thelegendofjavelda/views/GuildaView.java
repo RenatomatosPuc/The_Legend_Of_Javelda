@@ -3,7 +3,6 @@ package com.thelegendofjavelda.views;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -47,9 +46,7 @@ public class GuildaView extends VerticalLayout {
         this.guildaService = guildaService;
         add(new H1("Guilda"));
 
-        Span ouroLabel = new Span("Ouro: " + service.getOuro());
-        ouroLabel.getStyle().set("font-weight", "bold");
-        ouroLabel.getStyle().set("font-size", "var(--lumo-font-size-l)");
+        Ouro ouroLabel = new Ouro(service.getOuro());
         add(ouroLabel);
 
         // Garante dados atualizados (nível/XP podem ter mudado após uma batalha)
@@ -147,7 +144,7 @@ public class GuildaView extends VerticalLayout {
                 Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
             }
             gradeHerois.setItems(guildaService.listarMembros());
-            ouroLabel.setText("Ouro: " + service.getOuro());
+            ouroLabel.setOuro(service.getOuro());
         });
         try {
             guilda = service.carregarGuilda();
