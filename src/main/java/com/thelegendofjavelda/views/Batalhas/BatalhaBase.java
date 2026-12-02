@@ -71,10 +71,17 @@ public abstract class BatalhaBase extends BatalhaLayout {
         painelEquipe.addClassNames("placa-vida", "placa-equipe");
 
         // Sprites
-        Image spriteInimigo = new Image(
-                DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_goblin.png", "sprite_goblin.png"),
-                "sprite_goblin.png");
-        spriteInimigo.addClassName("grupo-inimigo");
+
+        Div arena = new Div();
+        HorizontalLayout layoutInimigos = new HorizontalLayout();
+        int cont = 1;
+        for(Criatura criatura : this.criaturas) {
+            Image spriteCriatura = criarSprite(criatura);
+            layoutInimigos.add(spriteCriatura);
+            String spriteNome = "sprite-inimigo" + cont;
+            spriteCriatura.addClassName(spriteNome);
+            cont++;
+        }
 
         Image spriteEquipe = new Image(
                 DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_equipe.png", "sprite_equipe.png"),
@@ -111,8 +118,10 @@ public abstract class BatalhaBase extends BatalhaLayout {
         mensagem.addClassName("mensagem-batalha");
         mensagem.setText("Escolha uma ação!");
 
+        layoutInimigos.addClassName("grupo-inimigos");
+
         // Montagem da tela
-        Div arena = new Div(painelInimigo, spriteInimigo, spriteEquipe, painelEquipe, painelEscolhas, mensagem);
+        arena = new Div(painelInimigo, spriteEquipe,layoutInimigos, painelEquipe, painelEscolhas, mensagem);
         arena.addClassName("arena");
 
         VerticalLayout tela = new VerticalLayout(arena);
@@ -121,6 +130,14 @@ public abstract class BatalhaBase extends BatalhaLayout {
 
         atualizarBarras();
         atualizarHeroiAtual();
+    }
+
+    public Image criarSprite(Criatura criatura) {
+        DownloadHandler handler = null;
+        String nomeSprite = "sprite_" + criatura.getNome().toLowerCase() + ".png";
+        handler = DownloadHandler.forClassResource(getClass(), "/images/arena/" + nomeSprite, nomeSprite);
+        Image spriteCriatura = new Image(handler, nomeSprite);
+        return spriteCriatura;
     }
 
     private void escolherAcao(Acao acao, String texto) {
