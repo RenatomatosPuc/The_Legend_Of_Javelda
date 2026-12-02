@@ -216,12 +216,29 @@ vaadin-confirm-dialog > [slot="confirm-button"] {
   overflow: hidden;
 }
 
+.sprite-inimigo1{
+  position: absolute;
+  max-width: 20%;
+  max-height: 60%;
+  top: 35%;
+  right: 20%;
+}
+
+.sprite-inimigo2{
+  position: absolute;
+  max-width: 20%;
+  max-height: 60%;
+  top: 35%;
+  right: 5%;
+}
+
 .grupo-inimigo {
   position: absolute;
   width: 20%;
-  max-height: 60%;
-  top: 40%;
-  right: 10%;
+  max-height: 40%;
+  top: 50%;
+  right: 30%;
+  gap: 5px;
 }
 
 .placa-inimigo {

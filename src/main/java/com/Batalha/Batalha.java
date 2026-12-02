@@ -18,6 +18,7 @@ public class Batalha {
     private final List<Criatura> criaturas;
     private final List<String> log = new ArrayList<>();
     private int indexHeroiAtual = 0;
+    private int turnos = 0;
     // ALTERAÇÃO: usado para sortear qual herói cada criatura ataca.
     private final Random random = new Random();
 
@@ -43,6 +44,10 @@ public class Batalha {
 
     public List<Heroi> getHerois() {
         return Collections.unmodifiableList(party);
+    }
+
+    public int getTurnos() {
+        return turnos;
     }
 
     // Retorna o herói que deve escolher uma ação neste momento.
@@ -116,6 +121,7 @@ public class Batalha {
 
         indexHeroiAtual++;
         pularHeroisDerrotados();
+        this.turnos++;
 
         if (!terminou() && indexHeroiAtual >= party.size()) {
             turnoCriaturas();
