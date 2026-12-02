@@ -11,6 +11,8 @@ import com.Personagens.Personagem;
 import com.Personagens.Criaturas.Criatura;
 import com.Personagens.Herois.Heroi;
 import com.thelegendofjavelda.persistence.CsvSaveService;
+import com.thelegendofjavelda.persistence.RegistroBatalha;
+import com.thelegendofjavelda.persistence.Resultado;
 import com.thelegendofjavelda.views.JornadaView;
 
 import com.vaadin.flow.component.button.Button;
@@ -30,6 +32,7 @@ import com.vaadin.flow.server.streams.DownloadHandler;
 
 @Route(value = "batalha_5", layout = BatalhaLayout.class)
 public class Batalha_5 extends BatalhaLayout {
+    RegistroBatalha registro = new RegistroBatalha();
     VerticalLayout tela = new VerticalLayout();
     Div arena = new Div();
 
@@ -72,6 +75,10 @@ public class Batalha_5 extends BatalhaLayout {
     private Acao acaoPendente;
 
     public Batalha_5(CsvSaveService service) {
+        registro.setData(java.time.LocalDateTime.now().toString());
+        registro.setHerois(equipeHerois);
+        registro.setMissao("Missão Floresta 5");
+
         this.service = service;
         Missao missao_1 = new MissaoFloresta5(service.getDificuldade(), 100);
 
@@ -88,12 +95,12 @@ public class Batalha_5 extends BatalhaLayout {
         painelInimigo = criarPainelInimigo("Nome", 100);
         painelEquipe = criarPainelEquipe(100);
 
-        spriteHandler = DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_goblin.png",
-                "sprite_goblin.png");
+        spriteHandler = DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_lich_nulo.png",
+                "sprite_lich_nulo.png");
         spriteEquipeHandler = DownloadHandler.forClassResource(getClass(), "/images/arena/sprite_equipe.png",
                 "sprite_equipe.png");
 
-        spriteInimigo = new Image(spriteHandler, "sprite_goblin.png");
+        spriteInimigo = new Image(spriteHandler, "sprite_lich_nulo.png");
         spriteEquipe = new Image(spriteEquipeHandler, "sprite_equipe.png");
 
         mensagem.setText("Escolha uma ação!");
@@ -119,6 +126,10 @@ public class Batalha_5 extends BatalhaLayout {
         });
 
         btnSair.addClickListener(event -> {
+            registro.setTurnos(batalha.getTurnos());
+            registro.setResultado(Resultado.FUGA);
+            registro.setRecompensas("Nenhuma recompensa, a equipe fugiu da batalha.");
+            service.registroBatalha(registro);
             Notification.show("Saindo da batalha...");
             getUI().ifPresent(ui -> ui.navigate(JornadaView.class));
         });
@@ -150,7 +161,7 @@ public class Batalha_5 extends BatalhaLayout {
 
         // Estilização
         spriteEquipe.addClassName("grupo-equipe");
-        spriteInimigo.addClassName("grupo-inimigo");
+        spriteInimigo.addClassName("grupo-lich-nulo");
         painelEquipe.addClassName("placa-equipe");
         painelInimigo.addClassName("placa-inimigo");
         painelEscolhas.addClassName("painel-escolhas");
@@ -180,13 +191,19 @@ public class Batalha_5 extends BatalhaLayout {
     }
 
     private void finalizarBatalha() {
+        registro.setTurnos(batalha.getTurnos());
         if (batalha.equipeVenceu()) {
+            registro.setResultado(Resultado.VITORIA);
             entregarRecompensas();
+            registro.setRecompensas("XP: " + xpTotal + ", Ouro: " + ouroGanho);
             Notification.show(
                     "Vitória! Cada herói vivo ganhou " + xpTotal + " de XP e você recebeu " + ouroGanho + " de ouro.");
         } else {
+            registro.setResultado(Resultado.DERROTA);
+            registro.setRecompensas("Nenhuma recompensa, a equipe foi derrotada.");
             Notification.show("Sua equipe foi derrotada...");
         }
+        service.registroBatalha(registro);
         getUI().ifPresent(ui -> ui.navigate(JornadaView.class));
     }
 
