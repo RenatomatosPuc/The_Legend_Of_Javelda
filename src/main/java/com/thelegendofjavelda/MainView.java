@@ -35,7 +35,9 @@ public class MainView extends VerticalLayout {
         addClassName("menu");
 
         Button continuar = new Button("Continuar");
+
         continuar.setEnabled(csvSaveService.existeCampanha());
+
         continuar.addClickListener(event -> continuarCampanha(continuar));
 
         ComboBox<Dificuldade> comboDificuldade = new ComboBox<>("Dificuldade");
@@ -49,6 +51,7 @@ public class MainView extends VerticalLayout {
 
         Button novoJogo = new Button("novo Jogo");
         novoJogo.setDisableOnClick(true);
+
         novoJogo.addClickListener(event -> novoJogo(novoJogo, comboDificuldade.getValue()));
 
         Button sair = new Button("Sair", event -> System.exit(0));

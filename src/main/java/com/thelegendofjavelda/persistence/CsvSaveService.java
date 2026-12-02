@@ -476,7 +476,7 @@ public class CsvSaveService {
     }
 
     // Ouro do jogador: primeira coluna da linha CAMPANHA do batalha.csv
-    public synchronized int getOuro() {
+    public int getOuro() {
         try {
             List<String> linhas = Files.readAllLines(BATALHA_CSV, StandardCharsets.UTF_8);
             for (int i = 1; i < linhas.size(); i++) {
@@ -492,7 +492,7 @@ public class CsvSaveService {
     }
 
     // Soma ouro ao saldo do jogador e grava no batalha.csv
-    public synchronized void adicionarOuro(int quantidade) throws IOException {
+    public void adicionarOuro(int quantidade) throws IOException {
         if (quantidade <= 0) {
             return;
         }
@@ -516,7 +516,7 @@ public class CsvSaveService {
     }
 
     // Desconta ouro do saldo do jogador; retorna false se o saldo for insuficiente
-    public synchronized boolean gastarOuro(int quantidade) throws IOException {
+    public boolean gastarOuro(int quantidade) throws IOException {
         if (quantidade <= 0) {
             return true;
         }

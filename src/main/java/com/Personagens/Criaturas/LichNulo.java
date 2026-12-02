@@ -11,7 +11,7 @@ public class LichNulo extends Criatura {
 
         super(
                 "Nulien, o Lich Nulo",
-                800 + (nivel - 1) * 55, // vida máxima
+                1000 + (nivel - 1) * 55, // vida máxima
                 40 + (nivel - 1) * 3, // defesa
                 15 + (nivel - 1) * 2, // ataque
                 "SS",
