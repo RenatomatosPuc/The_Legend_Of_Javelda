@@ -32,8 +32,8 @@ public abstract class Personagem implements Combatente {
             boolean estaVivo) {
 
         this.nome = nome;
-        this.vidaMaxima = Math.max(0, vidaMaxima);
-        this.vidaAtual = Math.max(0, Math.min(vidaAtual, this.vidaMaxima));
+        this.vidaMaxima = vidaMaxima;
+        this.vidaAtual = vidaMaxima;
 
         this.ataque = ataque;
         this.defesa = defesa;
@@ -41,10 +41,10 @@ public abstract class Personagem implements Combatente {
         this.velocidade = velocidade;
         this.nivel = nivel;
 
-        this.esforco = Math.max(0, esforco);
+        this.esforco = esforco;
         this.experiencia = experiencia;
 
-        this.estaVivo = estaVivo && this.vidaAtual > 0;
+        this.estaVivo = true;
     }
 
     // GETTERS
@@ -154,9 +154,7 @@ public abstract class Personagem implements Combatente {
             return this.vidaAtual;
         }
 
-        // ALTERAÇÃO: a defesa reduz uma porcentagem do dano (em vez de subtrair um
-        // valor
-        // fixo, que deixava o dano em 1). Continua garantindo ao menos 1 ponto de dano.
+        // a defesa reduz uma porcentagem do dano garantindo ao menos 1 ponto de dano.
         double reducao = this.defesa / (this.defesa + 50);
         double danoFinal = Math.max(1, danoRecebido * (1 - reducao));
         // O setter limita a vida ao intervalo válido e atualiza o estado de vida.

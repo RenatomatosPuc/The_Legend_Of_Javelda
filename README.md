@@ -15,7 +15,7 @@ mvn clean compile
 mvn spring-boot:run
 
 netstat -ano | findstr :8080
-taskkill //PID DESCOBRIR COM COMANDO ACIMA //F
+taskkill /PID 16072(exemplo) /F
 
 # Vai para a main, atualiza e faz o merge
 

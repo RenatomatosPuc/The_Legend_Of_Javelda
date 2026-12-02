@@ -114,13 +114,6 @@ public class Batalha {
                 registrar(heroiAtual.getNome() + " usou sua habilidade especial em " + alvo.getNome() + "!");
             }
             case ITEM -> {
-                if (heroiAtual.getItemSelecionado() != null) {
-                    registrar(heroiAtual.getNome() + " usou o item " + heroiAtual.getItemSelecionado().getNome()
-                            + " em " + alvo.getNome() + ".");
-                    heroiAtual.usarItemSelecionado(alvo);
-                } else {
-                    registrar(heroiAtual.getNome() + " tentou usar um item, mas nenhum está selecionado.");
-                }
             }
         }
 

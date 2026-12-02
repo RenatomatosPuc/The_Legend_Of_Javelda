@@ -1,25 +1,22 @@
 package com.Missao;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import com.Batalha.Dificuldade;
-import com.Personagens.Criaturas.*;
+import com.Personagens.Criaturas.Criatura;
 
 public abstract class Missao {
-    private String nome;
-    private Dificuldade dificuldade;
-    // Cada fornecedor cria uma instância nova de criatura quando a missão começa.
-    private final List<Supplier<Criatura>> criaturasSuppliers;
+    private final String nome;
+    private final Dificuldade dificuldade;
+    private final List<Criatura> criaturas;
 
-    public Missao(String nome, Dificuldade dificuldade, int experiencia, List<Supplier<Criatura>> criaturasSuppliers) {
+    public Missao(String nome, Dificuldade dificuldade, int experiencia, List<Criatura> criaturas) {
         this.nome = nome;
         this.dificuldade = dificuldade;
-        this.criaturasSuppliers = criaturasSuppliers;
+        this.criaturas = criaturas;
     }
 
-    // Gera a lista de criaturas para uma nova execução da missão.
     public List<Criatura> getCriaturas() {
-        return criaturasSuppliers.stream().map(Supplier::get).toList();
+        return criaturas;
     }
 }

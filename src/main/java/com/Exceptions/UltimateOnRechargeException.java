@@ -5,7 +5,4 @@ public class UltimateOnRechargeException extends RuntimeException {
         super("A habilidade especial ainda esta em recarga");
     }
 
-    public UltimateOnRechargeException(String mensagem) {
-        super(mensagem);
-    }
 }

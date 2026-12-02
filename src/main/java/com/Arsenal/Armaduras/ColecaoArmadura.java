@@ -2,8 +2,6 @@ package com.Arsenal.Armaduras;
 
 import java.util.ArrayList;
 
-import com.Arsenal.Armas.Arma;
-
 public class ColecaoArmadura {
     ArrayList<Armadura> colecaoArmadura = new ArrayList<>();
 

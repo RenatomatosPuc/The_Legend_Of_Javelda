@@ -12,7 +12,6 @@ public class MainLayout extends AppLayout {
         menu.addItem(new SideNavItem("Menu", "/"));
         menu.addItem(new SideNavItem("Jornada", "/jornada"));
         menu.addItem(new SideNavItem("Guilda", "/guilda"));
-        // menu.addItem(new SideNavItem("Equipe", "/equipe"));
         menu.addItem(new SideNavItem("Inventário", "/inventario"));
         menu.addItem(new SideNavItem("Loja", "/loja"));
         addToDrawer(menu);

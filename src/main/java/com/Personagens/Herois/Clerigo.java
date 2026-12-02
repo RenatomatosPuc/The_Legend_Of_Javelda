@@ -58,7 +58,6 @@ public class Clerigo extends Heroi {
             double cura = 30 + (getNivel() - 1) * 5;
 
             double vidaAntes = aliado.getVidaAtual();
-            // setVidaAtual já limita a cura à vida máxima
             aliado.setVidaAtual(vidaAntes + cura);
             double curado = aliado.getVidaAtual() - vidaAntes;
 
@@ -75,9 +74,5 @@ public class Clerigo extends Heroi {
     }
 
     // Método exigido pela interface Combatente
-    @Override
-    public double ataqueEspecial(Combatente target) {
-        return usarHabilidadeEspecial(target);
-    }
 
 }

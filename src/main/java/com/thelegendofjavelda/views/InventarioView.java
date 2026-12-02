@@ -1,6 +1,5 @@
 package com.thelegendofjavelda.views;
 
-import java.io.UncheckedIOException;
 import java.util.List;
 
 import com.Arsenal.Equipavel;
@@ -9,11 +8,9 @@ import com.thelegendofjavelda.persistence.CsvSaveService;
 import com.thelegendofjavelda.persistence.GuildaService;
 import com.thelegendofjavelda.persistence.InventarioService;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.GridVariant;
-import com.vaadin.flow.component.grid.HeaderRow;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -23,69 +20,63 @@ import com.vaadin.flow.router.Route;
 
 @Route(value = "inventario", layout = MainLayout.class)
 public class InventarioView extends VerticalLayout implements BeforeEnterObserver {
-    private final CsvSaveService service;
-    private final InventarioService inventarioService;
-    private final GuildaService guildaService;
 
-    private final Grid<Equipavel> gridGeral;
-    private final Grid<Heroi> gridEquipe;
+    private CsvSaveService service;
+    private InventarioService inventarioService;
+    private GuildaService guildaService;
+
+    private Grid<Equipavel> gridGeral = new Grid<>(Equipavel.class, false);
+    private Grid<Heroi> gridEquipe = new Grid<>(Heroi.class, false);
 
     public InventarioView(CsvSaveService service, InventarioService inventarioService,
             GuildaService guildaService) {
         this.service = service;
         this.inventarioService = inventarioService;
         this.guildaService = guildaService;
-        add(new H1("Inventário Geral e Equipamentos"));
 
-        // --- Grid da Esquerda: Inventário Geral (Itens disponíveis) ---
-        gridGeral = new Grid<>(Equipavel.class, false);
-        gridGeral.addColumn(Equipavel::getNome).setHeader("Inventário Compartilhado");
-        gridGeral.setSelectionMode(Grid.SelectionMode.SINGLE);
-        gridGeral.addThemeVariants(GridVariant.LUMO_COLUMN_BORDERS);
+        add(new H1("Inventário Geral"));
 
-        // --- Grid da Direita: Membros da Guilda e o que cada um tem equipado ---
-        gridEquipe = new Grid<>(Heroi.class, false);
-        gridEquipe.addColumn(Heroi::getNome).setHeader("Nome");
-        gridEquipe.addColumn(Heroi::getClasse).setHeader("Classe");
-        gridEquipe.addColumn(Heroi::getNivel).setHeader("Nível");
-        gridEquipe.addColumn(h -> nome(h.getInventarioPersonagem().getArma())).setHeader("Arma");
-        gridEquipe.addColumn(h -> nome(h.getInventarioPersonagem().getArmadura())).setHeader("Armadura");
-        gridEquipe.addColumn(h -> nome(h.getInventarioPersonagem().getUtilitario())).setHeader("Utilitário");
-        gridEquipe.setSelectionMode(Grid.SelectionMode.SINGLE);
-        gridEquipe.addThemeVariants(GridVariant.LUMO_COLUMN_BORDERS);
+        configurarGrids();
 
-        HeaderRow headerEquipe = gridEquipe.prependHeaderRow();
-        headerEquipe.join(gridEquipe.getColumns().toArray(new Grid.Column[0]))
-                .setText("Membros da Guilda (selecione um herói)");
-
-        // --- Botões de equipar / desequipar ---
-        Button equipar = new Button("Equipar item selecionado no herói selecionado", e -> equiparSelecionado());
-        equipar.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // Botões
+        Button equipar = new Button("Equipar", e -> equipar());
         Button tirarArma = new Button("Desequipar arma", e -> desequipar(0));
         Button tirarArmadura = new Button("Desequipar armadura", e -> desequipar(1));
         Button tirarUtilitario = new Button("Desequipar utilitário", e -> desequipar(2));
         HorizontalLayout botoes = new HorizontalLayout(equipar, tirarArma, tirarArmadura, tirarUtilitario);
 
-        HorizontalLayout gridLayout = new HorizontalLayout(gridGeral, gridEquipe);
-        gridLayout.setSizeFull();
-        gridLayout.setSpacing(true);
-        gridLayout.setFlexGrow(1, gridGeral);
-        gridLayout.setFlexGrow(2, gridEquipe);
+        // Os dois grids lado a lado
+        HorizontalLayout grids = new HorizontalLayout(gridGeral, gridEquipe);
+        grids.setSizeFull();
 
-        add(botoes, gridLayout);
+        add(botoes, new H3("Membros da Guilda (selecione um herói)"), grids);
 
         // Relê a guilda do arquivo (nível/XP/equipamentos podem ter mudado)
         try {
             guildaService.recarregar();
-        } catch (UncheckedIOException e) {
+        } catch (RuntimeException e) {
             Notification.show("Não foi possível atualizar a Guilda: " + e.getMessage());
         }
-        atualizar(null);
+        atualizar();
     }
 
-    private void equiparSelecionado() {
+    private void configurarGrids() {
+        // Grid da esquerda: itens disponíveis
+        gridGeral.addColumn(Equipavel::getNome).setHeader("Inventário");
+
+        // Grid da direita: heróis e o que cada um tem equipado
+        gridEquipe.addColumn(Heroi::getNome).setHeader("Nome");
+        gridEquipe.addColumn(Heroi::getClasse).setHeader("Classe");
+        gridEquipe.addColumn(Heroi::getNivel).setHeader("Nível");
+        gridEquipe.addColumn(h -> nomeDoItem(h.getInventarioPersonagem().getArma())).setHeader("Arma");
+        gridEquipe.addColumn(h -> nomeDoItem(h.getInventarioPersonagem().getArmadura())).setHeader("Armadura");
+        gridEquipe.addColumn(h -> nomeDoItem(h.getInventarioPersonagem().getUtilitario())).setHeader("Utilitário");
+    }
+
+    private void equipar() {
         Equipavel item = gridGeral.asSingleSelect().getValue();
         Heroi heroi = gridEquipe.asSingleSelect().getValue();
+
         if (item == null) {
             Notification.show("Selecione um item no inventário da esquerda primeiro!");
             return;
@@ -94,51 +85,52 @@ public class InventarioView extends VerticalLayout implements BeforeEnterObserve
             Notification.show("Selecione um herói da guilda na direita primeiro!");
             return;
         }
+
         try {
             guildaService.equipar(heroi, item);
             Notification.show(item.getNome() + " equipado em " + heroi.getNome() + "!");
-            atualizar(heroi.getId());
-        } catch (IllegalArgumentException e) {
+            atualizar();
+        } catch (RuntimeException e) {
             Notification.show(e.getMessage());
-        } catch (UncheckedIOException e) {
-            Notification.show("Erro ao salvar: " + e.getMessage());
         }
     }
 
+    // slot: 0 = arma, 1 = armadura, 2 = utilitário
     private void desequipar(int slot) {
         Heroi heroi = gridEquipe.asSingleSelect().getValue();
+
         if (heroi == null) {
             Notification.show("Selecione um herói da guilda na direita primeiro!");
             return;
         }
+
         try {
             guildaService.desequipar(heroi, slot);
             Notification.show("Item devolvido ao inventário.");
-            atualizar(heroi.getId());
-        } catch (IllegalArgumentException e) {
+            atualizar();
+        } catch (RuntimeException e) {
             Notification.show(e.getMessage());
-        } catch (UncheckedIOException e) {
-            Notification.show("Erro ao salvar: " + e.getMessage());
         }
     }
 
-    // Recarrega os dois grids e mantém o herói (se houver) selecionado
-    private void atualizar(Integer heroiIdSelecionado) {
+    // Recarrega os dois grids
+    private void atualizar() {
         try {
             gridGeral.setItems(inventarioService.getInventario().getInventarioGeral());
-        } catch (UncheckedIOException e) {
+        } catch (RuntimeException e) {
             Notification.show(e.getMessage());
         }
+
         List<Heroi> membros = guildaService.listarMembros();
         gridEquipe.setItems(membros);
-        if (heroiIdSelecionado != null) {
-            membros.stream().filter(h -> h.getId() == heroiIdSelecionado).findFirst()
-                    .ifPresent(gridEquipe::select);
-        }
     }
 
-    private static String nome(Equipavel item) {
-        return item != null ? item.getNome() : "—";
+    // Se não tiver item equipado, mostra um traço
+    private String nomeDoItem(Equipavel item) {
+        if (item == null) {
+            return "—";
+        }
+        return item.getNome();
     }
 
     @Override

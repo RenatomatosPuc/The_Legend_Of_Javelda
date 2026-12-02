@@ -1,22 +1,19 @@
 package com.Missao;
 
-import java.util.Arrays;
+import java.util.List;
+
+import com.Batalha.Dificuldade;
 import com.Personagens.Criaturas.Goblin;
 import com.Personagens.Criaturas.Esqueleto;
-import com.Batalha.Dificuldade;
 
 public class MissaoFloresta3 extends Missao {
     public MissaoFloresta3(Dificuldade dificuldade, int experiencia) {
-        // O nível do Goblin acompanha o nível definido pela dificuldade.
-        super("Floresta dos sussurros", dificuldade, experiencia,
-            Arrays.asList(
-                () -> new Goblin(dificuldade.getValor()),
-                () -> new Goblin(dificuldade.getValor()),
-                () -> new Esqueleto(dificuldade.getValor()),
-                () -> new Goblin(dificuldade.getValor()),
-                () -> new Esqueleto(dificuldade.getValor()),
-                () -> new Goblin(dificuldade.getValor())
-            )
-        );
+        super("Floresta dos sussurros", dificuldade, experiencia, List.of(
+                new Goblin(dificuldade.getValor()),
+                new Goblin(dificuldade.getValor()),
+                new Esqueleto(dificuldade.getValor()),
+                new Goblin(dificuldade.getValor()),
+                new Esqueleto(dificuldade.getValor()),
+                new Goblin(dificuldade.getValor())));
     }
 }

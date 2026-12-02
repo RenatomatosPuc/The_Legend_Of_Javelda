@@ -6,7 +6,7 @@ public interface CombatenteCriatura extends Combatente {
 
     double atacar(Combatente target);
 
-    double ataqueEspecial(Combatente target);
+    double usarHabilidadeEspecial(Combatente target);
 
     void soltarLoot();
 

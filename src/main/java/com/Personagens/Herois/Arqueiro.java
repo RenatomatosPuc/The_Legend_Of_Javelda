@@ -61,10 +61,4 @@ public class Arqueiro extends Heroi {
         }
     }
 
-    // Método exigido pela interface Combatente
-    @Override
-    public double ataqueEspecial(Combatente target) {
-        return usarHabilidadeEspecial(target);
-    }
-
 }

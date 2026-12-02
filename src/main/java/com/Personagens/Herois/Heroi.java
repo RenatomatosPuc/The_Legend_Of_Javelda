@@ -4,8 +4,6 @@ package com.Personagens.Herois;
 import com.Personagens.Personagem;
 import com.Personagens.Combatente;
 
-import org.hibernate.cache.spi.support.AbstractReadWriteAccess.Item;
-
 import com.Arsenal.InventarioPersonagem;
 import com.Arsenal.Armas.Arma;
 import com.Arsenal.Armas.Arco;
@@ -186,10 +184,8 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
 
         if (getEsforco() <= 0) {
 
-            throw new UltimateOnRechargeException(
-                    "Esforço insuficiente: habilidade especial cancelada.");
+            throw new UltimateOnRechargeException();
         }
-
         setEsforco(getEsforco() - 1);
     }
 
@@ -215,8 +211,5 @@ public abstract class Heroi extends Personagem implements CombatenteHerois {
         }
     }
     // Usa o utilitario
-
-    public void usarItemSelecionado(Personagem alvo) {
-    }
 
 }

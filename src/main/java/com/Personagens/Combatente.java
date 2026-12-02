@@ -27,7 +27,4 @@ public interface Combatente {
 
     double usarHabilidadeEspecial(Combatente target);
 
-    default double ataqueEspecial(Combatente target) {
-        return usarHabilidadeEspecial(target);
-    }
 }
